@@ -4,6 +4,8 @@ import io.papermc.paper.chat.ChatRenderer;
 import io.papermc.paper.event.player.AsyncChatEvent;
 import net.kyori.adventure.chat.SignedMessage;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextDecoration;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Material;
 import org.bukkit.command.Command;
@@ -24,6 +26,7 @@ import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -89,6 +92,271 @@ class ChatInfoTest {
         return event.isCancelled();
     }
 
+    private List<Component> preview() {
+        var item = admin.getOpenInventory().getTopInventory().getItem(6);
+        assertNotNull(item);
+        assertEquals(Material.SPYGLASS, item.getType());
+        var lore = item.getItemMeta().lore();
+        assertNotNull(lore);
+        return lore;
+    }
+
+    private String previewLine(int index) {
+        return PlainTextComponentSerializer.plainText().serialize(preview().get(index));
+    }
+
+    private void reloadLanguage(String language) {
+        plugin.getConfig().set("language", language);
+        plugin.saveConfig();
+        manage(admin, "reload");
+    }
+
+    private String itemName(int slot) {
+        var item = admin.getOpenInventory().getTopInventory().getItem(slot);
+        return PlainTextComponentSerializer.plainText().serialize(item.getItemMeta().displayName());
+    }
+
+    @Test
+    void switchingLanguagesTranslatesStockCommandsAndEditorWithoutWritingTranslations() throws IOException {
+        var file = plugin.getDataFolder().toPath().resolve("config.yml");
+        var english = plugin.getConfig().getStringList("commands.info.messages");
+        reloadLanguage("PL");
+        assertTrue(next(admin).contains("Przeładowano konfigurację"));
+        assertEquals("Informacje o serwerze", command("info").getDescription());
+        assertTrue(command("chatinfo").getDescription().contains("Zarządzanie"));
+        manage(admin, "setperm");
+        assertEquals("Użycie: /chatinfo setperm <nazwa> [uprawnienie]", next(admin));
+        byte[] before = Files.readAllBytes(file);
+        manage(admin, "edit", "info");
+        assertTrue(next(admin).contains("Otwarto edytor"));
+        assertEquals("Podgląd", itemName(6));
+        assertEquals("Zapisz i zamknij", itemName(7));
+        assertEquals("Wiadomość #1 / 5", itemName(9));
+        use(player, "chatinfo:info");
+        assertEquals(previewLine(0), next(player));
+        assertEquals("Witaj na serwerze! Miłej zabawy!", next(player).strip());
+        click(admin, 7);
+        assertTrue(next(admin).contains("Brak zmian"));
+        assertArrayEquals(before, Files.readAllBytes(file));
+        reloadLanguage("pt-BR");
+        assertTrue(next(admin).contains("Configuração recarregada"));
+        assertEquals("Informações do servidor", command("info").getDescription());
+        manage(admin, "edit", "info");
+        assertEquals("Prévia", itemName(6));
+        assertEquals("Salvar e fechar", itemName(7));
+        assertTrue(previewLine(1).contains("Boas-vindas"));
+        assertEquals(english, plugin.getConfig().getStringList("commands.info.messages"));
+        reloadLanguage("en");
+        assertEquals(english, plugin.getConfigManager().getRawCommandMessages("info"));
+    }
+
+    @Test
+    void polishHelpAndPlayerFeedbackUseTheReloadedLanguage() {
+        reloadLanguage("pl");
+        next(admin);
+        manage(admin);
+        next(admin);
+        assertTrue(next(admin).contains("Przeładuj konfigurację"));
+        manage(player, "list");
+        assertTrue(next(player).contains("Nie masz uprawnień"));
+        assertTrue(PlainTextComponentSerializer.plainText().serialize(command("chatinfo").permissionMessage())
+                .contains("Nie masz uprawnień"));
+        use(player, "zasady");
+        assertTrue(next(player).contains("REGULAMIN"));
+        for (int i = 0; i < 5; i++) next(player);
+        use(player, "rules");
+        assertTrue(next(player).matches("✘ Odczekaj \\d+ s .*"));
+    }
+
+    @Test
+    void localizedChatCancellationRespectsThePromptAcrossReloads() {
+        reloadLanguage("pl");
+        manage(admin, "create", "guide");
+        click(admin, 1);
+        reloadLanguage("pt_BR");
+        assertTrue(chat(admin, "ANULUJ"));
+        server.getScheduler().performOneTick();
+        assertEquals("Prévia", itemName(6));
+        assertTrue(previewLine(0).contains("Adicione uma mensagem"));
+        for (String cancel : List.of("cancelar", "cancel")) {
+            click(admin, 1);
+            assertTrue(chat(admin, cancel));
+            server.getScheduler().performOneTick();
+            assertTrue(previewLine(0).contains("Adicione uma mensagem"));
+        }
+        assertNull(command("guide"));
+    }
+
+    @Test
+    void customMessagesAndDescriptionsSurviveLanguageSwitches() {
+        var cfg = plugin.getConfig();
+        cfg.set("reload-message", "&aOK");
+        cfg.set("no-permission-message", "&cVIP only");
+        cfg.set("cooldown-message", "&e{time} sec");
+        cfg.set("commands.info.description", "Our community");
+        var mixed = cfg.getStringList("commands.info.messages");
+        mixed.set(2, "<green>Our Discord: <aqua>example.org");
+        cfg.set("commands.info.messages", mixed);
+        cfg.set("commands.vip.permission", "private.vip");
+        for (String code : List.of("pl", "pt-BR")) {
+            reloadLanguage(code);
+            assertEquals("OK", next(admin));
+            assertEquals("Our community", command("info").getDescription());
+            assertEquals(mixed, plugin.getConfigManager().getRawCommandMessages("info"));
+            use(player, "vip");
+            assertEquals("VIP only", next(player));
+            assertEquals("3 sec", PlainTextComponentSerializer.plainText()
+                    .serialize(plugin.getConfigManager().getCooldownMessage(3)));
+        }
+    }
+
+    @Test
+    void invalidReloadKeepsActiveLanguageAndOldOrUnknownSettingsUseEnglish() throws IOException {
+        reloadLanguage("pt-BR");
+        next(admin);
+        Files.writeString(plugin.getDataFolder().toPath().resolve("config.yml"), "language: pl\ncommands: []\n");
+        manage(admin, "reload");
+        assertTrue(next(admin).contains("configuração anterior"));
+        assertEquals("Regras do servidor", command("rules").getDescription());
+        reloadLanguage(null);
+        assertTrue(next(admin).contains("Configuration reloaded"));
+        reloadLanguage("unsupported");
+        assertEquals("Server rules", command("rules").getDescription());
+    }
+
+    @Test
+    void discordCardShowsFormattedLinkInsteadOfTemplateAndSeparateShortcuts() {
+        manage(admin, "edit", "info");
+        var plain = PlainTextComponentSerializer.plainText();
+        var card = admin.getOpenInventory().getTopInventory().getItem(11).getItemMeta();
+        assertEquals("Message #3 / 5", plain.serialize(card.displayName()));
+        assertEquals(TextDecoration.State.FALSE, card.displayName().decoration(TextDecoration.ITALIC));
+        var lore = card.lore();
+        assertEquals("Discord: dc.yourserver.com", plain.serialize(lore.getFirst()).strip());
+        assertEquals(preview().get(2), lore.getFirst());
+        String colored = LegacyComponentSerializer.legacySection().serialize(lore.getFirst());
+        assertTrue(colored.contains("§a"));
+        assertTrue(colored.contains("§bdc.yourserver.com"));
+        for (Component text : lore) {
+            assertEquals(TextDecoration.State.FALSE, text.decoration(TextDecoration.ITALIC));
+        }
+        assertTrue(plain.serialize(lore.get(4)).endsWith("Move up"));
+        assertTrue(plain.serialize(lore.get(5)).endsWith("Move down"));
+    }
+
+    @Test
+    void cardsPreserveExplicitItalicsAndHideUnavailableActions() {
+        plugin.getConfig().set("commands.info.messages", List.of("<italic>Hi %player_name%</italic>"));
+        manage(admin, "edit", "info");
+        var card = admin.getOpenInventory().getTopInventory().getItem(9).getItemMeta();
+        var colored = LegacyComponentSerializer.legacySection().serialize(card.lore().getFirst());
+        assertTrue(colored.contains("§o"));
+        assertTrue(colored.contains("Admin"));
+        assertTrue(card.lore().stream().map(PlainTextComponentSerializer.plainText()::serialize)
+                .noneMatch(line -> line.contains("Shift")));
+    }
+
+    @Test
+    void draftPreviewShowsColorsAndLiveValuesWithoutSavingOrRegistering() throws IOException {
+        var file = plugin.getDataFolder().toPath().resolve("config.yml");
+        byte[] before = Files.readAllBytes(file);
+        manage(admin, "create", "guide");
+        assertTrue(previewLine(0).contains("Add a message"));
+        for (String line : List.of("<gold>Olá, %player_name%!</gold>", "&aOnline: %server_online%")) {
+            click(admin, 1);
+            assertTrue(chat(admin, line));
+            server.getScheduler().performOneTick();
+        }
+        assertEquals("Olá, Admin!", previewLine(0));
+        assertEquals("Online: 2", previewLine(1));
+        var legacy = LegacyComponentSerializer.legacySection();
+        assertTrue(legacy.serialize(preview().get(0)).contains("§6"));
+        assertTrue(legacy.serialize(preview().get(1)).contains("§a"));
+        server.addPlayer("Visitor");
+        click(admin, 6);
+        assertEquals("Online: 3", previewLine(1));
+        assertEquals(preview().get(1), admin.getOpenInventory().getTopInventory().getItem(10).getItemMeta().lore().getFirst());
+        click(admin, 8);
+        assertNull(command("guide"));
+        assertFalse(plugin.getConfig().contains("commands.guide"));
+        assertArrayEquals(before, Files.readAllBytes(file));
+        assertNull(player.nextComponentMessage());
+    }
+
+    @Test
+    void previewOfEditedCommandLeavesLiveMessagesAndCooldownAlone() {
+        plugin.getConfig().set("commands.rules.messages", List.of("Old"));
+        manage(admin, "edit", "rules");
+        click(admin, 9);
+        assertTrue(chat(admin, "Hello %player_name% %unknown_value%"));
+        server.getScheduler().performOneTick();
+        click(admin, 6);
+        assertEquals("Hello Admin %unknown_value%", previewLine(0));
+        assertEquals(List.of("Old"), plugin.getConfigManager().getRawCommandMessages("rules"));
+        assertEquals(0, plugin.takeCooldown(admin, "rules"));
+        use(player, "rules");
+        assertEquals("Old", next(player));
+        click(admin, 7);
+        use(player, "rules");
+        assertTrue(next(player).contains("wait"));
+        PlayerMock visitor = server.addPlayer("Visitor");
+        use(visitor, "rules");
+        assertEquals("Hello Visitor %unknown_value%", next(visitor));
+    }
+
+    @Test
+    void previewPagesAreIndependentAndFollowTheLastEditedLine() {
+        var lines = IntStream.rangeClosed(1, 28).mapToObj(Integer::toString).toList();
+        plugin.getConfig().set("commands.info.messages", lines);
+        manage(admin, "edit", "info");
+        assertEquals("1", previewLine(0));
+        assertEquals("9", previewLine(8));
+        click(admin, 6);
+        assertEquals("10", previewLine(0));
+        click(admin, 6, ClickType.RIGHT);
+        server.getScheduler().performOneTick();
+        assertEquals("1", previewLine(0));
+        click(admin, 6, ClickType.RIGHT);
+        server.getScheduler().performOneTick();
+        assertEquals("28", previewLine(0));
+        click(admin, 9);
+        assertTrue(chat(admin, "first"));
+        server.getScheduler().performOneTick();
+        assertEquals("first", previewLine(0));
+        click(admin, 8);
+        assertEquals("28", previewLine(0));
+        click(admin, 9, ClickType.RIGHT);
+        server.getScheduler().performOneTick();
+        assertEquals("27", previewLine(8));
+        assertEquals(lines, plugin.getConfigManager().getRawCommandMessages("info"));
+    }
+
+    @Test
+    void brazilianExampleLoadsAndRespectsAliasesPermissionsAndCooldowns() throws IOException {
+        try (var example = Main.class.getResourceAsStream("/examples/config-pt-BR.yml")) {
+            assertNotNull(example);
+            Files.copy(example, plugin.getDataFolder().toPath().resolve("config.yml"), StandardCopyOption.REPLACE_EXISTING);
+        }
+        manage(admin, "reload");
+        assertTrue(next(admin).contains("Configuração recarregada"));
+        manage(admin, "edit", "servidor");
+        assertEquals("Prévia", itemName(6));
+        assertEquals("Nossa comunidade", previewLine(0));
+        assertEquals("Jogadores online: 2", previewLine(2));
+        use(player, "comunidade");
+        assertEquals("Nossa comunidade", next(player));
+        assertTrue(next(player).contains("Olá, Player!"));
+        assertEquals("Jogadores online: 2", next(player));
+        assertTrue(next(player).contains("/regras"));
+        assertTrue(next(player).contains("Discord"));
+        use(player, "beneficios");
+        assertTrue(next(player).contains("permissão"));
+        use(player, "regulamento");
+        for (int i = 0; i < 5; i++) next(player);
+        use(player, "regras");
+        assertTrue(next(player).matches("Aguarde \\d+s .*"));
+    }
+
     @Test
     void nonAdminCannotModifyConfigOrSeeAdminSuggestions() {
         String before = plugin.getConfig().saveToString();
@@ -124,7 +392,7 @@ class ChatInfoTest {
         use(player, "chatinfo:info");
         assertEquals("one", next(player));
         assertEquals("two", next(player));
-        player.assertNoMoreSaid();
+        assertNull(player.nextComponentMessage());
         use(admin, "info");
         assertEquals("one", next(admin));
     }
@@ -320,7 +588,7 @@ class ChatInfoTest {
         click(admin, 7);
         use(player, "manual");
         assertEquals("first", next(player));
-        player.assertNoMoreSaid();
+        assertNull(player.nextComponentMessage());
         assertFalse(chat(admin, "back to chat"));
     }
 

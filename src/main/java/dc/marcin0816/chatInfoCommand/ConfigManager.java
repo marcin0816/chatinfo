@@ -1,22 +1,24 @@
 package dc.marcin0816.chatInfoCommand;
 
 import net.kyori.adventure.text.Component;
+import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
-import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.UnaryOperator;
 import java.util.regex.Pattern;
 
 public class ConfigManager {
 
     private static final Pattern NAME = Pattern.compile("[\\p{L}\\p{N}_-]{1,64}");
     private static final Pattern PERMISSION = Pattern.compile("[\\p{L}\\p{N}_.*:-]{1,128}");
-    private final JavaPlugin plugin;
+    private final Main plugin;
 
-    public ConfigManager(JavaPlugin plugin) {
+    public ConfigManager(Main plugin) {
         this.plugin = plugin;
     }
 
@@ -28,32 +30,43 @@ public class ConfigManager {
         return permission.isEmpty() || PERMISSION.matcher(permission).matches();
     }
 
-    static void validate(ConfigurationSection config) throws InvalidConfigurationException {
+    static void validate(ConfigurationSection config, Language lang) throws InvalidConfigurationException {
         if (!config.contains("commands")) return;
         ConfigurationSection commands = config.getConfigurationSection("commands");
-        if (commands == null) throw new InvalidConfigurationException("Expected a commands section");
+        if (commands == null) throw new InvalidConfigurationException(lang.text("log.commands-section"));
         for (String name : commands.getKeys(false)) {
             ConfigurationSection section = commands.getConfigurationSection(name);
             if (!validName(name) || section == null || !section.isList("messages")) {
-                throw new InvalidConfigurationException("Invalid command or missing messages: " + name);
+                throw new InvalidConfigurationException(lang.text("log.invalid-command", name));
             }
             if (section.contains("permission") && (!section.isString("permission")
                     || !validPermission(section.getString("permission", "")))) {
-                throw new InvalidConfigurationException("Invalid permission for " + name);
+                throw new InvalidConfigurationException(lang.text("log.invalid-permission", name));
             }
         }
     }
 
     public List<String> getRawCommandMessages(String command) {
-        ConfigurationSection section = plugin.getConfig().getConfigurationSection("commands." + command);
-        if (section == null) return List.of();
-        return section.getStringList("messages");
+        return plugin.lang().commandLines(plugin.getConfig(), "commands." + command + ".messages");
     }
 
-    public List<Component> getCommandMessages(String command) {
-        return getRawCommandMessages(command).stream()
-                .map(Utils::colorize)
-                .toList();
+    public List<Component> renderMessages(CommandSender viewer, List<String> lines) {
+        if (!(viewer instanceof Player player)) {
+            return lines.stream().map(Utils::colorize).toList();
+        }
+        boolean papi = plugin.getServer().getPluginManager().isPluginEnabled("PlaceholderAPI");
+        UnaryOperator<String> resolve = token -> {
+            if (papi) {
+                String resolved = PAPIHook.setPlaceholders(player, token);
+                if (resolved != null && !resolved.equals(token)) return resolved;
+            }
+            return switch (token.toLowerCase(Locale.ROOT)) {
+                case "%player_name%" -> player.getName();
+                case "%server_online%" -> String.valueOf(plugin.getServer().getOnlinePlayers().size());
+                default -> token;
+            };
+        };
+        return lines.stream().map(line -> Utils.withPlaceholders(line, resolve)).toList();
     }
 
     public String getCommandPermission(String command) {
@@ -61,7 +74,7 @@ public class ConfigManager {
     }
 
     public String getCommandDescription(String command) {
-        return plugin.getConfig().getString("commands." + command + ".description", "Informational command");
+        return plugin.lang().description(plugin.getConfig(), "commands." + command + ".description");
     }
 
     public List<String> getCommandAliases(String command) {
@@ -83,13 +96,11 @@ public class ConfigManager {
     }
 
     public Component getNoPermissionMessage() {
-        return Utils.colorize(plugin.getConfig().getString(
-                "no-permission-message", "<red>✘ You don't have permission to use this command!"));
+        return Utils.colorize(plugin.lang().setting(plugin.getConfig(), "no-permission-message"));
     }
 
     public Component getCooldownMessage(int remainingSeconds) {
-        String template = plugin.getConfig().getString(
-                "cooldown-message", "<red>✘ Please wait <yellow>{time}s</yellow> before using this command again!");
+        String template = plugin.lang().setting(plugin.getConfig(), "cooldown-message");
         return Utils.colorize(template.replace("{time}", String.valueOf(remainingSeconds)));
     }
 }

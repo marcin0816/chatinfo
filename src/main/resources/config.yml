@@ -6,13 +6,19 @@
 #   Hex colors:  &#FF5500Text (legacy)  |  <color:#FF5500>Text</color> (MiniMessage)
 #   Gradients:   <gradient:#FF0000:#0000FF>Rainbow</gradient>
 #   Click/Hover: <click:open_url:'https://example.com'>Click me!</click>
-#   PlaceholderAPI: %player_name%, %server_online% (requires PlaceholderAPI)
+#   Built-in: %player_name%, %server_online% (other tokens require PlaceholderAPI)
 #
 # MiniMessage reference: https://docs.advntr.dev/minimessage/format.html
+
+# Language: en (English), pl (polski), pt-BR (português do Brasil).
+# Change this value and run /chatinfo reload.
+language: en
 
 # Shared per player across all ChatInfo commands and aliases. Set to 0 to disable.
 max-commands-per-second: 10
 
+# Stock messages, descriptions and example message lists follow the language above.
+# Replace any of them to use your own text in every language.
 reload-message: "<green><bold>✔</bold> Configuration reloaded successfully!"
 no-permission-message: "<red>✘ You don't have permission to use this command!"
 cooldown-message: "<red>✘ Please wait <yellow><bold>{time}s</bold></yellow> before using this command again!"

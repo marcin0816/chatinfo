@@ -1,6 +1,5 @@
 package dc.marcin0816.chatInfoCommand;
 
-import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -45,15 +44,8 @@ public class DynamicCommand extends Command {
             }
         }
 
-        boolean papiEnabled = Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI");
-
-        if (papiEnabled && sender instanceof Player player) {
-            for (String raw : plugin.getConfigManager().getRawCommandMessages(commandName)) {
-                sender.sendMessage(Utils.withPlaceholders(raw, token -> PAPIHook.setPlaceholders(player, token)));
-            }
-        } else {
-            plugin.getConfigManager().getCommandMessages(commandName).forEach(sender::sendMessage);
-        }
+        ConfigManager config = plugin.getConfigManager();
+        config.renderMessages(sender, config.getRawCommandMessages(commandName)).forEach(sender::sendMessage);
 
         return true;
     }

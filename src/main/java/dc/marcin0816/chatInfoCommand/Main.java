@@ -24,6 +24,7 @@ public class Main extends JavaPlugin {
     private final Map<String, Command> registered = new HashMap<>();
     private final CommandLimits limits = new CommandLimits(System::nanoTime);
     private FileConfiguration config;
+    private Language language = Language.EN;
     private ConfigManager configManager;
     private MessageEditorGUI editorManager;
 
@@ -38,9 +39,9 @@ public class Main extends JavaPlugin {
         registerCommandsFromConfig();
         getServer().getScheduler().runTaskTimer(this, limits::prune, 1200L, 1200L);
 
-        getLogger().info("ChatInfo enabled.");
+        getLogger().info(language.text("log.enabled"));
         if (Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI")) {
-            getLogger().info("PlaceholderAPI found — placeholder support active.");
+            getLogger().info(language.text("log.papi"));
         }
     }
 
@@ -48,7 +49,7 @@ public class Main extends JavaPlugin {
     public void onDisable() {
         if (editorManager != null) editorManager.closeAll();
         for (String name : new ArrayList<>(registered.keySet())) unregister(name);
-        getLogger().info("ChatInfo disabled.");
+        getLogger().info(language.text("log.disabled"));
     }
 
     @Override
@@ -61,13 +62,20 @@ public class Main extends JavaPlugin {
     public void reloadConfig() {
         // Validate first. A failed reload must not replace permission rules or restore bundled examples.
         YamlConfiguration next = new YamlConfiguration();
+        Language selected = language;
         try {
             next.load(new File(getDataFolder(), "config.yml"));
-            ConfigManager.validate(next);
+            selected = Language.select(next.getString("language", "en"), getLogger());
+            ConfigManager.validate(next, selected);
         } catch (IOException | InvalidConfigurationException e) {
-            throw new IllegalStateException("Cannot load ChatInfo config.yml: " + e.getMessage(), e);
+            throw new IllegalStateException(selected.text("log.load-error", e.getMessage()), e);
         }
         config = next;
+        language = selected;
+    }
+
+    public Language lang() {
+        return language;
     }
 
     public boolean allowRequest(CommandSender sender) {
@@ -98,10 +106,11 @@ public class Main extends JavaPlugin {
         // Never allow Bukkit to replace another plugin's alias or a built-in command.
         String label = map.getCommand(name) == null ? name : PREFIX + ":" + name;
         if (!available(label)) {
-            getLogger().warning("Cannot register /" + name + ": its ChatInfo namespace is occupied.");
+            getLogger().warning(language.text("log.conflict", name));
             return;
         }
         command.setLabel(label);
+        command.permissionMessage(configManager.getNoPermissionMessage());
         command.setAliases(command.getAliases().stream()
                 .filter(alias -> !getConfig().contains("commands." + alias) && available(alias))
                 .toList());
@@ -109,7 +118,7 @@ public class Main extends JavaPlugin {
         if (!label.equals(name)) {
             // register() always creates a fallback. Avoid exposing /chatinfo:chatinfo:name.
             removeOwned(map.getKnownCommands(), PREFIX + ":" + label, command);
-            getLogger().info("/" + name + " is occupied; use /" + label + " for ChatInfo.");
+            getLogger().info(language.text("log.fallback", name, label));
         }
         registered.put(name, command);
     }
@@ -159,16 +168,20 @@ public class Main extends JavaPlugin {
             reloadConfig();
         } catch (IllegalStateException e) {
             getLogger().warning(e.getMessage());
-            sender.sendMessage(Utils.colorize("<red>Invalid config.yml. Previous configuration kept."));
+            sender.sendMessage(language.message("command.reload-failed"));
             return;
         }
         for (String name : new ArrayList<>(registered.keySet())) {
             if (!name.equals(PREFIX)) unregister(name);
         }
+        Command admin = registered.get(PREFIX);
+        if (admin != null) {
+            admin.setDescription(language.text("command.description"));
+            admin.permissionMessage(configManager.getNoPermissionMessage());
+        }
         registerCommandsFromConfig();
         syncCommands();
-        sender.sendMessage(Utils.colorize(getConfig().getString(
-                "reload-message", "<green><bold>✔</bold> Configuration reloaded successfully!")));
+        sender.sendMessage(Utils.colorize(language.setting(config, "reload-message")));
     }
 
     private void syncCommands() {

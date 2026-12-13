@@ -8,19 +8,19 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
 public class ChatInfoCommand extends Command {
 
     public static final String PERMISSION = "chatinformator.admin";
+    private static final List<String> ACTIONS = List.of("reload", "list", "create", "edit", "delete", "setperm");
     private final Main plugin;
 
     public ChatInfoCommand(Main plugin) {
         super("chatinfo");
         this.plugin = plugin;
-        setDescription("Admin command for managing informational commands");
+        setDescription(plugin.lang().text("command.description"));
         setUsage("/" + getName() + " [reload|list|create|edit|delete|setperm]");
         setPermission(PERMISSION);
     }
@@ -40,30 +40,31 @@ public class ChatInfoCommand extends Command {
 
         String name = args.length >= 2 ? args[1].toLowerCase(Locale.ROOT) : "";
         if (args.length >= 2 && !ConfigManager.validName(name)) {
-            sender.sendMessage(Utils.colorize("<red>Invalid or reserved command name."));
+            sender.sendMessage(plugin.lang().message("command.invalid-name"));
             return true;
         }
-        switch (args[0].toLowerCase(Locale.ROOT)) {
+        String action = args[0].toLowerCase(Locale.ROOT);
+        switch (action) {
             case "reload" -> plugin.reloadChatInfo(sender);
             case "list" -> listCommands(sender);
-            case "create" -> {
-                if (args.length != 2) { sender.sendMessage(Utils.colorize("<red>Usage: /chatinfo create <name>")); return true; }
-                createCommand(sender, name);
-            }
-            case "edit" -> {
-                if (args.length != 2) { sender.sendMessage(Utils.colorize("<red>Usage: /chatinfo edit <name>")); return true; }
-                editCommand(sender, name);
-            }
-            case "delete" -> {
-                if (args.length != 2) { sender.sendMessage(Utils.colorize("<red>Usage: /chatinfo delete <name>")); return true; }
-                deleteCommand(sender, name);
-            }
-            case "setperm" -> {
-                if (args.length < 2 || args.length > 3 || (args.length == 3 && !ConfigManager.validPermission(args[2]))) {
-                    sender.sendMessage(Utils.colorize("<red>Usage: /chatinfo setperm <name> [permission]"));
-                    return true;
+            case "create", "edit", "delete", "setperm" -> {
+                boolean withPermission = action.equals("setperm") && args.length == 3 && ConfigManager.validPermission(args[2]);
+                if (args.length != 2 && !withPermission) {
+                    sender.sendMessage(plugin.lang().message("command.usage", syntax(action)));
+                } else if (action.equals("create") && !plugin.canCreate(name)) {
+                    sender.sendMessage(plugin.lang().message("command.exists", name));
+                } else if (!action.equals("create") && !plugin.getConfig().isConfigurationSection("commands." + name)) {
+                    sender.sendMessage(plugin.lang().message("command.missing", name));
+                } else if (action.equals("delete")) {
+                    deleteCommand(sender, name);
+                } else if (action.equals("setperm")) {
+                    setCommandPermission(sender, name, withPermission ? args[2] : "");
+                } else if (sender instanceof Player player) {
+                    List<String> initial = action.equals("create") ? null : plugin.getConfigManager().getRawCommandMessages(name);
+                    plugin.getEditorManager().openEditor(player, name, initial);
+                } else {
+                    sender.sendMessage(plugin.lang().message("command.player-only"));
                 }
-                setCommandPermission(sender, name, args.length == 3 ? args[2] : "");
             }
             default -> sendHelp(sender);
         }
@@ -71,34 +72,42 @@ public class ChatInfoCommand extends Command {
         return true;
     }
 
+    private String syntax(String action) {
+        return "/chatinfo " + action + switch (action) {
+            case "reload", "list" -> "";
+            case "setperm" -> " " + plugin.lang().text("help.name") + " " + plugin.lang().text("help.permission");
+            default -> " " + plugin.lang().text("help.name");
+        };
+    }
+
     private void sendHelp(CommandSender sender) {
         sender.sendMessage(Utils.colorize("<dark_gray>━━━━━━━━ <gold><bold>ChatInfo</bold></gold> ━━━━━━━━"));
-        sender.sendMessage(Utils.colorize("<yellow>/chatinfo reload <dark_gray>— <gray>Reload configuration"));
-        sender.sendMessage(Utils.colorize("<yellow>/chatinfo list <dark_gray>— <gray>List all commands"));
-        sender.sendMessage(Utils.colorize("<yellow>/chatinfo create <name> <dark_gray>— <gray>Create a new command"));
-        sender.sendMessage(Utils.colorize("<yellow>/chatinfo edit <name> <dark_gray>— <gray>Edit command messages"));
-        sender.sendMessage(Utils.colorize("<yellow>/chatinfo delete <name> <dark_gray>— <gray>Delete a command"));
-        sender.sendMessage(Utils.colorize("<yellow>/chatinfo setperm <name> [perm] <dark_gray>— <gray>Set/clear permission"));
+        for (String action : ACTIONS) {
+            sender.sendMessage(Utils.colorize("<yellow>" + syntax(action) + " <dark_gray>— <gray>"
+                    + plugin.lang().text("help." + action)));
+        }
         sender.sendMessage(Utils.colorize("<dark_gray>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"));
     }
 
     private void listCommands(CommandSender sender) {
         List<String> commands = plugin.getConfigManager().getAllCommands();
-        sender.sendMessage(Utils.colorize("<dark_gray>━━━━━━ <gold><bold>Commands (" + commands.size() + ")</bold></gold> ━━━━━━"));
+        var lang = plugin.lang();
+        sender.sendMessage(Utils.colorize("<dark_gray>━━━━━━ <gold><bold>" + lang.text("list.title")
+                + " (" + commands.size() + ")</bold></gold> ━━━━━━"));
         if (commands.isEmpty()) {
-            sender.sendMessage(Utils.colorize("<gray>No commands defined yet."));
+            sender.sendMessage(lang.message("list.empty"));
         } else {
             for (String cmd : commands) {
                 String desc = plugin.getConfigManager().getCommandDescription(cmd);
                 String perm = plugin.getConfigManager().getCommandPermission(cmd);
                 Command registered = plugin.getRegisteredCommand(cmd);
-                String label = registered == null ? cmd + " <red>(unavailable)" : registered.getLabel();
+                String label = registered == null ? cmd + " <red>(" + lang.text("list.unavailable") + ")" : registered.getLabel();
                 List<String> aliases = registered == null ? List.of() : registered.getAliases();
                 int cooldown = plugin.getConfigManager().getCommandCooldown(cmd);
 
-                String permText = (perm == null || perm.isEmpty()) ? "<green>public" : "<aqua>" + perm;
+                String permText = (perm == null || perm.isEmpty()) ? "<green>" + lang.text("list.public") : "<aqua>" + perm;
                 String aliasText = aliases.isEmpty() ? "" : " <dark_gray>(" + String.join(", ", aliases) + ")";
-                String cooldownText = cooldown > 0 ? " <dark_gray>[" + cooldown + "s cooldown]" : "";
+                String cooldownText = cooldown > 0 ? " <dark_gray>[" + lang.text("list.cooldown", cooldown) + "]" : "";
 
                 sender.sendMessage(Utils.colorize("<yellow>/" + label + aliasText + " <dark_gray>— <white>" + desc
                         + " <dark_gray>| " + permText + cooldownText));
@@ -107,54 +116,21 @@ public class ChatInfoCommand extends Command {
         sender.sendMessage(Utils.colorize("<dark_gray>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"));
     }
 
-    private void createCommand(CommandSender sender, String commandName) {
-        if (!plugin.canCreate(commandName)) {
-            sender.sendMessage(Utils.colorize("<red>✘ Command <yellow>/" + commandName + " <red>already exists!"));
-            return;
-        }
-        if (!(sender instanceof Player player)) {
-            sender.sendMessage(Utils.colorize("<red>✘ This subcommand requires a player (uses inventory GUI)."));
-            return;
-        }
-        plugin.getEditorManager().openEditor(player, commandName, null);
-    }
-
-    private void editCommand(CommandSender sender, String commandName) {
-        if (!plugin.getConfigManager().getAllCommands().contains(commandName)) {
-            sender.sendMessage(Utils.colorize("<red>✘ Command <yellow>/" + commandName + " <red>does not exist!"));
-            return;
-        }
-        if (!(sender instanceof Player player)) {
-            sender.sendMessage(Utils.colorize("<red>✘ This subcommand requires a player (uses inventory GUI)."));
-            return;
-        }
-        List<String> current = plugin.getConfig().getStringList("commands." + commandName + ".messages");
-        plugin.getEditorManager().openEditor(player, commandName, current);
-    }
-
     private void deleteCommand(CommandSender sender, String commandName) {
-        if (!plugin.getConfigManager().getAllCommands().contains(commandName)) {
-            sender.sendMessage(Utils.colorize("<red>✘ Command <yellow>/" + commandName + " <red>does not exist!"));
-            return;
-        }
         plugin.unregisterSingleCommand(commandName);
         plugin.getConfig().set("commands." + commandName, null);
         plugin.saveConfig();
-        sender.sendMessage(Utils.colorize("<green>✔ Deleted command <yellow>/" + commandName + "<green>."));
+        sender.sendMessage(plugin.lang().message("command.deleted", commandName));
     }
 
     private void setCommandPermission(CommandSender sender, String commandName, String permission) {
-        if (!plugin.getConfigManager().getAllCommands().contains(commandName)) {
-            sender.sendMessage(Utils.colorize("<red>✘ Command <yellow>/" + commandName + " <red>does not exist!"));
-            return;
-        }
         plugin.getConfig().set("commands." + commandName + ".permission", permission);
         plugin.saveConfig();
         plugin.refreshPermission(commandName);
         if (permission.isEmpty()) {
-            sender.sendMessage(Utils.colorize("<green>✔ Cleared permission for <yellow>/" + commandName + "<green> (now public)."));
+            sender.sendMessage(plugin.lang().message("command.permission-cleared", commandName));
         } else {
-            sender.sendMessage(Utils.colorize("<green>✔ Set permission for <yellow>/" + commandName + " <green>to <aqua>" + permission + "<green>."));
+            sender.sendMessage(plugin.lang().message("command.permission-set", commandName, permission));
         }
     }
 
@@ -163,8 +139,7 @@ public class ChatInfoCommand extends Command {
         if (!sender.hasPermission(PERMISSION)) return List.of();
 
         if (args.length == 1) {
-            return Arrays.asList("reload", "list", "create", "edit", "delete", "setperm")
-                    .stream()
+            return ACTIONS.stream()
                     .filter(s -> s.startsWith(args[0].toLowerCase(Locale.ROOT)))
                     .toList();
         }

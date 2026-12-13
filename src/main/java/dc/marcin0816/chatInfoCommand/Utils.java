@@ -34,6 +34,7 @@ public class Utils {
     }
 
     static Component withPlaceholders(String template, UnaryOperator<String> resolve) {
+        if (!template.contains("%")) return colorize(template);
         // Only the administrator's template can define interactive MiniMessage tags.
         return colorize(template).replaceText(builder -> builder.match(PLACEHOLDER)
                 .replacement((match, unused) -> {

@@ -1,0 +1,54 @@
+# ChatInfo — exemplo em português do Brasil
+# Copie os comandos desejados para a seção "commands" do seu config.yml.
+# Troque o endereço do Discord pelo link da sua comunidade e use /chatinfo reload.
+
+# Idioma do ChatInfo: pt-BR, pl ou en. Use /chatinfo reload após a alteração.
+language: pt-BR
+
+# Limite por jogador, compartilhado entre os comandos e seus atalhos. Use 0 para desativar.
+max-commands-per-second: 10
+
+# Para personalizar uma mensagem em todos os idiomas, remova o # da linha desejada.
+# reload-message: "<green>Configuração recarregada com sucesso!"
+# no-permission-message: "<red>Você não tem permissão para usar este comando."
+# cooldown-message: "<yellow>Aguarde <gold>{time}s</gold> para usar este comando novamente."
+
+commands:
+  servidor:
+    description: "Boas-vindas e informações do servidor"
+    aliases: [boasvindas, comunidade]
+    cooldown: 0
+    permission: ""
+    # %player_name% e %server_online% funcionam mesmo sem o PlaceholderAPI.
+    # Use MiniMessage ou códigos de cor com & em linhas separadas.
+    messages:
+      - "<gradient:#55FF99:#55CCFF><bold>Nossa comunidade</bold></gradient>"
+      - "<gray>Olá, <gold>%player_name%</gold>! Que bom ter você aqui."
+      - "&7Jogadores online: &a%server_online%"
+      - "<gray>Digite <white>/regras</white> antes de começar."
+      - "<aqua><click:open_url:'https://example.com/discord'><underlined>Entre no nosso Discord</underlined></click></aqua>"
+
+  regras:
+    description: "Regras de convivência"
+    aliases: [regulamento]
+    cooldown: 5
+    permission: ""
+    messages:
+      - "<gold><bold>Regras do servidor</bold>"
+      - "<yellow>1. <white>Respeite os outros jogadores e a equipe."
+      - "<yellow>2. <white>Não faça spam nem divulgue outros servidores."
+      - "<yellow>3. <white>Não use trapaças nem explore falhas do jogo."
+      - "<yellow>4. <white>Não destrua as construções de outros jogadores."
+
+  vip:
+    description: "Benefícios para jogadores VIP"
+    aliases: [beneficios]
+    cooldown: 10
+    # Para liberar este comando para todos, substitua a permissão por "".
+    permission: "chatinfo.vip"
+    messages:
+      - "<gold><bold>Seus benefícios VIP</bold>"
+      - "<gray>Olá, <yellow>%player_name%</yellow>! Obrigado por apoiar o servidor."
+      - "&a✔ &fAcesso à área VIP"
+      - "&a✔ &fMais espaço para construir"
+      - "&a✔ &fApelido colorido no chat"

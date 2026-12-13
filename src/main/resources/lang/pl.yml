@@ -1,0 +1,118 @@
+reload-message: "<green><bold>✔</bold> Przeładowano konfigurację!"
+no-permission-message: "<red>✘ Nie masz uprawnień do użycia tej komendy!"
+cooldown-message: "<red>✘ Odczekaj <yellow><bold>{time} s</bold></yellow> przed ponownym użyciem tej komendy."
+
+command:
+  description: "Zarządzanie komendami ChatInfo"
+  default-description: "Komenda informacyjna"
+  usage: "<red>Użycie: <yellow>%s"
+  invalid-name: "<red>Ta nazwa komendy jest nieprawidłowa lub zarezerwowana."
+  exists: "<red>✘ Komenda <yellow>/%s</yellow> już istnieje!"
+  missing: "<red>✘ Komenda <yellow>/%s</yellow> nie istnieje!"
+  player-only: "<red>✘ Edytor można otworzyć tylko w grze."
+  deleted: "<green>✔ Usunięto komendę <yellow>/%s</yellow>."
+  permission-cleared: "<green>✔ Teraz każdy może używać komendy <yellow>/%s</yellow>."
+  permission-set: "<green>✔ Komenda <yellow>/%s</yellow> wymaga teraz uprawnienia <aqua>%s</aqua>."
+  reload-failed: "<red>Błąd w pliku config.yml. Zachowano poprzednią konfigurację."
+
+help:
+  name: "<nazwa>"
+  permission: "[uprawnienie]"
+  reload: "Przeładuj konfigurację i język"
+  list: "Wyświetl listę komend"
+  create: "Utwórz komendę"
+  edit: "Edytuj wiadomości komendy"
+  delete: "Usuń komendę"
+  setperm: "Ustaw lub usuń wymagane uprawnienie"
+
+list:
+  title: "Komendy"
+  empty: "<gray>Nie dodano jeszcze żadnych komend."
+  unavailable: "niedostępna"
+  public: "dla wszystkich"
+  cooldown: "odstęp: %d s"
+
+gui:
+  lines: "Wiersze: %d"
+  previous: "Poprzednia strona"
+  next: "Następna strona"
+  page: "Strona"
+  add: "Dodaj wiadomość"
+  add-hint: "Wpisz nowy wiersz na czacie"
+  messages: "Wiadomości"
+  save: "Zapisz i zamknij"
+  save-hint: "Zastosuj wszystkie zmiany"
+  cancel: "Anuluj"
+  cancel-hint: "Odrzuć zmiany"
+  preview: "Podgląd"
+  preview-empty: "Dodaj wiadomość, aby zobaczyć podgląd."
+  refresh: "<aqua>Kliknij<gray>, aby odświeżyć"
+  message: "Wiadomość"
+  left: "LPM"
+  right: "PPM"
+  shift-left: "LPM"
+  shift-right: "PPM"
+  edit: "Edytuj"
+  delete: "Usuń"
+  up: "Przenieś wyżej"
+  down: "Przenieś niżej"
+
+editor:
+  opened: "<green>Otwarto edytor komendy <yellow>/%s</yellow>."
+  cancelled: "<red>Anulowano edycję."
+  timeout: "<gray>Minął czas na wpisanie wiadomości. Odrzucono zmiany."
+  empty: "<red>✘ Komenda musi zawierać co najmniej jedną wiadomość. Odrzucono zmiany."
+  stale: "<red>Komenda została zmieniona lub jest niedostępna. Otwórz edytor ponownie."
+  unchanged: "<gray>Brak zmian do zapisania."
+  created: "<green>✔ Utworzono komendę <yellow>/%s</yellow>!"
+  updated: "<green>✔ Zapisano zmiany w komendzie <yellow>/%s</yellow>!"
+
+input:
+  edit: "<yellow>Edytujesz wiadomość nr %d:"
+  new: "<green>Wpisz nową wiadomość:"
+  format: "<gray>Użyj kodów kolorów <white>&</white> lub tagów <white>MiniMessage</white>."
+  keyword: "anuluj"
+  abort: "<gray>Wpisz <red>%s</red>, aby anulować."
+  cancelled: "<gray>Anulowano wpisywanie wiadomości."
+  changed: "<green>✔ Zaktualizowano wersję roboczą."
+
+log:
+  enabled: "Włączono ChatInfo."
+  disabled: "Wyłączono ChatInfo."
+  papi: "Wykryto PlaceholderAPI — obsługa placeholderów jest aktywna."
+  load-error: "Nie można wczytać pliku config.yml w ChatInfo: %s"
+  commands-section: "Brak prawidłowej sekcji commands"
+  invalid-command: "Nieprawidłowa komenda lub brak listy wiadomości: %s"
+  invalid-permission: "Nieprawidłowe uprawnienie dla komendy /%s"
+  conflict: "Nie można zarejestrować komendy /%s: nazwa jest zajęta również w przestrzeni ChatInfo."
+  fallback: "Komenda /%s jest zajęta. Aby użyć komendy ChatInfo, wpisz /%s."
+
+commands:
+  info:
+    description: "Informacje o serwerze"
+    messages:
+      - "<dark_gray>━━━━━━━━ <gold><bold>INFORMACJE O SERWERZE</bold></gold> ━━━━━━━━"
+      - "<yellow>  Witaj na serwerze! Miłej zabawy!"
+      - "<green>  Discord: <aqua><click:open_url:'https://dc.yourserver.com'>dc.yourserver.com</click>"
+      - "<green>  Strona WWW: <aqua><click:open_url:'https://www.yourserver.com'>www.yourserver.com</click>"
+      - "<dark_gray>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+  rules:
+    description: "Regulamin serwera"
+    messages:
+      - "<dark_gray>━━━━━━━━━━ <red><bold>REGULAMIN</bold></red> ━━━━━━━━━━"
+      - "<gray>  <white>1.</white> Nie spamuj na czacie."
+      - "<gray>  <white>2.</white> Nie reklamuj innych serwerów."
+      - "<gray>  <white>3.</white> Szanuj innych graczy."
+      - "<gray>  <white>4.</white> Szanuj administrację serwera."
+      - "<dark_gray>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+  vip:
+    description: "Informacje o randze VIP"
+    messages:
+      - "<dark_gray>━━━━━━━━ <yellow><bold>RANGA VIP</bold></yellow> ━━━━━━━━"
+      - "<yellow>  Z rangą VIP otrzymasz:"
+      - "<gold>  ➤ Dostęp do specjalnych komend"
+      - "<gold>  ➤ Więcej miejsca na działce"
+      - "<gold>  ➤ Kolorowy nick na czacie"
+      - "<gold>  ➤ Dostęp do strefy VIP"
+      - "<yellow>  Kup rangę: <aqua><click:open_url:'https://shop.yourserver.com'><underlined>shop.yourserver.com</underlined></click>"
+      - "<dark_gray>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
