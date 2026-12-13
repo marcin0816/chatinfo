@@ -36,8 +36,9 @@ max-commands-per-second: 10
 
 Run `/chatinfo reload` after changing the settings. Set the request limit to `0` to disable it.
 
-**Compatibility:** Paper 1.21.4 API, Java 21 bytecode. Tested on Paper 26.4 build 67 (alpha)
-with Java 25 and PlaceholderAPI 2.12.3. PlaceholderAPI is optional.
+**Supported versions: Paper 1.21.4–26.4 (inclusive).** Built against the Paper 1.21.4 API
+with Java 21 bytecode. Tested on Paper 26.4 build 67 (alpha) with Java 25 and
+PlaceholderAPI 2.12.3. PlaceholderAPI is optional.
 
 [Full comparison with 1.3](https://github.com/marcin0816/chatinfo/compare/v1.3...v1.4)
 

@@ -9,7 +9,7 @@
 </p>
 <p align="center">
   <a href="https://github.com/marcin0816/chatinfo/releases/latest"><img alt="Última versão" src="https://img.shields.io/github/v/release/marcin0816/chatinfo?label=vers%C3%A3o&amp;color=038aba"></a>
-  <a href="#requisitos"><img alt="Paper API 1.21.4" src="https://img.shields.io/badge/Paper_API-1.21.4-0b859f"></a>
+  <a href="#requisitos"><img alt="Paper 1.21.4–26.4" src="https://img.shields.io/badge/Paper-1.21.4%E2%80%9326.4-0b859f"></a>
   <a href="#requisitos"><img alt="Java 21+" src="https://img.shields.io/badge/Java-21%2B-e76f34"></a>
   <a href="#formatação-e-placeholders"><img alt="PlaceholderAPI opcional" src="https://img.shields.io/badge/PlaceholderAPI-opcional-6254c2"></a>
   <a href="#licença"><img alt="Licença MIT" src="https://img.shields.io/badge/Licen%C3%A7a-MIT-468b50"></a>
@@ -52,7 +52,7 @@ max-commands-per-second: 10
 
 | Componente | Requisito |
 |---|---|
-| Servidor | Paper 1.21.4 ou posterior. O plugin foi compilado com a API do Paper 1.21.4. |
+| Versões compatíveis | **Paper da versão 1.21.4 até a 26.4**, inclusive. O plugin foi compilado com a API do Paper 1.21.4. |
 | Java | O plugin requer no mínimo o Java 21. Use a versão exigida pelo seu servidor Paper. |
 | PlaceholderAPI | Opcional. Instale o plugin e as expansões correspondentes para usar outros placeholders. |
 
