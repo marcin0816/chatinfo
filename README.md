@@ -10,7 +10,8 @@
 <p align="center">
   <a href="https://github.com/marcin0816/chatinfo/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/marcin0816/chatinfo?label=release&amp;color=038aba"></a>
   <a href="#compatibility"><img alt="Paper 1.21.4–26.4" src="https://img.shields.io/badge/Paper-1.21.4%E2%80%9326.4-0b859f"></a>
-  <a href="#compatibility"><img alt="Java 21+" src="https://img.shields.io/badge/Java-21%2B-e76f34"></a>
+  <a href="#compatibility"><img alt="Plugin bytecode: Java 21" src="https://img.shields.io/badge/Bytecode-Java_21-7065c2"></a>
+  <a href="https://docs.papermc.io/paper/getting-started/#requirements"><img alt="Paper 26.1+ requires Java 25 or newer" src="https://img.shields.io/badge/Paper_26.1%2B-Java_25%2B-e76f34"></a>
   <a href="#formatting-and-placeholders"><img alt="Optional PlaceholderAPI" src="https://img.shields.io/badge/PlaceholderAPI-optional-6254c2"></a>
   <a href="#license"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-468b50"></a>
 </p>
@@ -53,7 +54,8 @@ max-commands-per-second: 10
 | Component | Requirement |
 |---|---|
 | Supported server versions | **Paper 1.21.4–26.4** (inclusive). Built against the Paper 1.21.4 API. |
-| Java | Java 21 bytecode. Use the Java version required by your Paper build. |
+| Plugin bytecode | ChatInfo targets Java 21. |
+| Server runtime | Use Java 21 for Paper 1.21.4–1.21.11. **Paper 26.1+ requires Java 25 or newer.** See the [PaperMC requirements](https://docs.papermc.io/paper/getting-started/#requirements). |
 | PlaceholderAPI | Optional. Install it and the relevant expansions for additional placeholders. |
 
 ChatInfo 1.4 was tested on **Paper 26.4 build 67 (alpha)** with **Java 25** and **PlaceholderAPI 2.12.3**.

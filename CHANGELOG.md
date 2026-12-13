@@ -36,9 +36,11 @@ max-commands-per-second: 10
 
 Run `/chatinfo reload` after changing the settings. Set the request limit to `0` to disable it.
 
-**Supported versions: Paper 1.21.4–26.4 (inclusive).** Built against the Paper 1.21.4 API
-with Java 21 bytecode. Tested on Paper 26.4 build 67 (alpha) with Java 25 and
-PlaceholderAPI 2.12.3. PlaceholderAPI is optional.
+**Supported versions: Paper 1.21.4–26.4 (inclusive).** ChatInfo targets Java 21 bytecode
+and the Paper 1.21.4 API. Use Java 21 for Paper 1.21.4–1.21.11.
+**Paper 26.1+ requires Java 25 or newer.** See the [PaperMC requirements](https://docs.papermc.io/paper/getting-started/#requirements).
+
+Tested on Paper 26.4 build 67 (alpha) with Java 25 and PlaceholderAPI 2.12.3. PlaceholderAPI is optional.
 
 [Full comparison with 1.3](https://github.com/marcin0816/chatinfo/compare/v1.3...v1.4)
 
