@@ -1,6 +1,9 @@
 package dc.marcin0816.chatInfoCommand;
 
+import dc.marcin0816.chatInfoCommand.commands.ChatInfoCommand;
 import io.papermc.paper.event.player.AsyncChatEvent;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -8,15 +11,19 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.event.inventory.InventoryCloseEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.scheduler.BukkitTask;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class MessageEditorGUI implements Listener {
 
@@ -24,25 +31,24 @@ public class MessageEditorGUI implements Listener {
     private static final int INV_SIZE = 36;       // 4 rows
 
     private final Main plugin;
-    private final Map<UUID, GUISession> sessions = new HashMap<>();
-    private final Map<UUID, ChatSession> chatPending = new HashMap<>();
+    private final Map<UUID, ChatSession> chatPending = new ConcurrentHashMap<>();
 
     public MessageEditorGUI(Main plugin) {
         this.plugin = plugin;
         Bukkit.getPluginManager().registerEvents(this, plugin);
     }
 
-    public void openEditor(Player player, String commandName, List<String> initial, boolean isNew) {
-        List<String> messages = initial != null ? new ArrayList<>(initial) : new ArrayList<>();
-        GUISession session = new GUISession(commandName, isNew, messages, 0);
-        sessions.put(player.getUniqueId(), session);
+    public void openEditor(Player player, String commandName, List<String> initial) {
+        if (!player.hasPermission(ChatInfoCommand.PERMISSION) || !ConfigManager.validName(commandName)) return;
+        endChat(player.getUniqueId());
+        GUISession session = new GUISession(player.getUniqueId(), commandName, initial);
         renderGUI(player, session);
         player.sendMessage(Utils.colorize("<green>Opened editor for <yellow>/" + commandName + "<green>."));
     }
 
     private void renderGUI(Player player, GUISession session) {
         int totalPages = totalPages(session);
-        var holder = new EditorHolder();
+        var holder = new EditorHolder(session);
         Inventory inv = Bukkit.createInventory(holder, INV_SIZE,
                 Utils.colorize("<gold>/" + session.commandName
                         + " <dark_gray>| <gray>" + session.messages.size()
@@ -80,101 +86,145 @@ public class MessageEditorGUI implements Listener {
     }
 
     @EventHandler
+    public void onInventoryDrag(InventoryDragEvent event) {
+        if (event.getInventory().getHolder() instanceof EditorHolder) event.setCancelled(true);
+    }
+
+    @EventHandler(ignoreCancelled = true)
     public void onInventoryClick(InventoryClickEvent event) {
-        if (!(event.getWhoClicked() instanceof Player player)) return;
-        if (!(event.getInventory().getHolder() instanceof EditorHolder)) return;
+        if (!(event.getInventory().getHolder() instanceof EditorHolder holder)) return;
         event.setCancelled(true);
-        if (event.getClickedInventory() == null
-                || !(event.getClickedInventory().getHolder() instanceof EditorHolder)) return;
+        if (!(event.getWhoClicked() instanceof Player player) || !holder.session.owner.equals(player.getUniqueId())) return;
+        int slot = event.getRawSlot();
+        ClickType click = event.getClick();
+        if (holder.queued || slot < 0 || slot >= INV_SIZE) return;
+        if (slot < 9 && click != ClickType.LEFT) return;
+        if (click != ClickType.LEFT && click != ClickType.RIGHT
+                && click != ClickType.SHIFT_LEFT && click != ClickType.SHIFT_RIGHT) return;
 
-        GUISession session = sessions.get(player.getUniqueId());
-        if (session == null) return;
+        // Never open/close a view inside its click event. Ignore queued clicks from obsolete views.
+        holder.queued = true;
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            holder.queued = false;
+            if (!player.isOnline() || currentEditor(player) != holder) return;
+            if (!player.hasPermission(ChatInfoCommand.PERMISSION)) {
+                player.closeInventory();
+                player.sendMessage(plugin.getConfigManager().getNoPermissionMessage());
+                return;
+            }
+            handleClick(player, holder.session, slot, click);
+        });
+    }
 
-        int slot = event.getSlot();
-        boolean shift = event.isShiftClick();
-        boolean right = event.isRightClick();
-
+    private void handleClick(Player player, GUISession session, int slot, ClickType click) {
         switch (slot) {
-            case 0 -> { if (session.page > 0) { session.page--; renderGUI(player, session); } }
+            case 0 -> {
+                if (session.page > 0) {
+                    session.page--;
+                    renderGUI(player, session);
+                }
+            }
             case 1 -> startChatInput(player, session, -1);
-            case 7 -> { sessions.remove(player.getUniqueId()); player.closeInventory(); saveChanges(player, session); }
+            case 7 -> {
+                player.closeInventory();
+                saveChanges(player, session);
+            }
             case 8 -> {
-                if (hasNextPage(session)) { session.page++; renderGUI(player, session); }
-                else { sessions.remove(player.getUniqueId()); player.closeInventory();
-                    player.sendMessage(Utils.colorize("<red>Editing cancelled.")); }
+                if (hasNextPage(session)) {
+                    session.page++;
+                    renderGUI(player, session);
+                } else {
+                    player.closeInventory();
+                    player.sendMessage(Utils.colorize("<red>Editing cancelled."));
+                }
             }
             default -> {
                 if (slot < 9) return;
                 int idx = session.page * MSGS_PER_PAGE + (slot - 9);
                 if (idx >= session.messages.size()) return;
-                if (shift && !right && idx > 0) {
-                    Collections.swap(session.messages, idx, idx - 1);
-                    renderGUI(player, session);
-                } else if (shift && right && idx < session.messages.size() - 1) {
-                    Collections.swap(session.messages, idx, idx + 1);
-                    renderGUI(player, session);
-                } else if (right) {
-                    session.messages.remove(idx);
-                    if (session.page >= totalPages(session)) session.page = Math.max(0, totalPages(session) - 1);
-                    renderGUI(player, session);
-                } else {
+                if (click == ClickType.LEFT) {
                     startChatInput(player, session, idx);
+                    return;
                 }
+                if (click == ClickType.RIGHT) {
+                    session.messages.remove(idx);
+                    session.page = Math.min(session.page, totalPages(session) - 1);
+                } else {
+                    int target = click == ClickType.SHIFT_LEFT ? idx - 1 : idx + 1;
+                    if (target < 0 || target >= session.messages.size()) return;
+                    Collections.swap(session.messages, idx, target);
+                    session.page = target / MSGS_PER_PAGE;
+                }
+                renderGUI(player, session);
             }
         }
     }
 
-    @EventHandler
-    public void onInventoryClose(InventoryCloseEvent event) {
-        if (!(event.getPlayer() instanceof Player player)) return;
-        if (!(event.getInventory().getHolder() instanceof EditorHolder)) return;
-        // Session already removed by Save/Cancel/startChatInput — no action needed
-        sessions.remove(player.getUniqueId());
-    }
-
-    @EventHandler(priority = EventPriority.LOWEST)
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void onChat(AsyncChatEvent event) {
         Player player = event.getPlayer();
-        ChatSession chat = chatPending.remove(player.getUniqueId());
+        UUID id = player.getUniqueId();
+        ChatSession chat = chatPending.get(id);
         if (chat == null) return;
         event.setCancelled(true);
+        if (!chat.claimed.compareAndSet(false, true)) return;
 
         String text = PlainTextComponentSerializer.plainText().serialize(event.message());
 
         Bukkit.getScheduler().runTask(plugin, () -> {
+            if (!chatPending.remove(id, chat)) return;
+            chat.timeout.cancel();
+            if (!player.isOnline() || !player.hasPermission(ChatInfoCommand.PERMISSION)) return;
+            GUISession session = chat.session;
             if (text.equalsIgnoreCase("cancel")) {
                 player.sendMessage(Utils.colorize("<gray>Input cancelled."));
             } else {
-                if (chat.editingIndex >= 0) chat.messages.set(chat.editingIndex, text);
-                else chat.messages.add(text);
+                if (chat.editingIndex >= 0) session.messages.set(chat.editingIndex, text);
+                else session.messages.add(text);
+                int index = chat.editingIndex >= 0 ? chat.editingIndex : session.messages.size() - 1;
+                session.page = index / MSGS_PER_PAGE;
                 player.sendMessage(Utils.colorize("<green>✔ Message set."));
             }
-            int targetPage = chat.editingIndex >= 0
-                    ? chat.editingIndex / MSGS_PER_PAGE
-                    : Math.max(0, (chat.messages.size() - 1) / MSGS_PER_PAGE);
-            GUISession session = new GUISession(chat.commandName, chat.isNew, chat.messages, targetPage);
-            sessions.put(player.getUniqueId(), session);
             renderGUI(player, session);
         });
     }
 
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
-        UUID uid = event.getPlayer().getUniqueId();
-        sessions.remove(uid);
-        chatPending.remove(uid);
+        endChat(event.getPlayer().getUniqueId());
+    }
+
+    private void endChat(UUID id) {
+        ChatSession chat = chatPending.remove(id);
+        if (chat != null) chat.timeout.cancel();
+    }
+
+    private EditorHolder currentEditor(Player player) {
+        Inventory top = player.getOpenInventory().getTopInventory();
+        return top != null && top.getHolder() instanceof EditorHolder holder ? holder : null;
+    }
+
+    void closeAll() {
+        chatPending.clear();
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            if (currentEditor(player) != null) player.closeInventory();
+        }
     }
 
     private void startChatInput(Player player, GUISession session, int editingIndex) {
-        sessions.remove(player.getUniqueId());
-        chatPending.put(player.getUniqueId(),
-                new ChatSession(session.commandName, session.isNew, session.messages, editingIndex));
+        ChatSession chat = new ChatSession(session, editingIndex);
+        chat.timeout = Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (chatPending.remove(session.owner, chat)) {
+                player.sendMessage(Utils.colorize("<gray>Editor timed out. Changes discarded."));
+            }
+        }, 2400L);
+        chatPending.put(session.owner, chat);
         player.closeInventory();
 
         player.sendMessage(Utils.colorize("<gray>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"));
         if (editingIndex >= 0) {
             player.sendMessage(Utils.colorize("<yellow>Editing message #" + (editingIndex + 1) + ":"));
-            player.sendMessage(Utils.colorize("<white>" + session.messages.get(editingIndex)));
+            player.sendMessage(Component.text(session.messages.get(editingIndex)));
         } else {
             player.sendMessage(Utils.colorize("<green>Type the new message:"));
         }
@@ -184,25 +234,32 @@ public class MessageEditorGUI implements Listener {
     }
 
     private void saveChanges(Player player, GUISession session) {
+        if (!player.hasPermission(ChatInfoCommand.PERMISSION)) return;
         if (session.messages.isEmpty()) {
             player.sendMessage(Utils.colorize("<red>✘ A command needs at least one message. Changes discarded."));
             return;
         }
         String cmd = session.commandName;
+        boolean creating = session.original == null;
+        boolean current = creating ? plugin.canCreate(cmd)
+                : plugin.getConfig().isConfigurationSection("commands." + cmd)
+                && session.original.equals(plugin.getConfigManager().getRawCommandMessages(cmd));
+        if (!current) {
+            player.sendMessage(Utils.colorize("<red>Command changed or is no longer available. Reopen the editor."));
+            return;
+        }
         plugin.getConfig().set("commands." + cmd + ".messages", session.messages);
-        if (session.isNew) {
+        if (creating) {
             plugin.getConfig().set("commands." + cmd + ".description", "Informational command");
             plugin.getConfig().set("commands." + cmd + ".aliases", List.of());
             plugin.getConfig().set("commands." + cmd + ".cooldown", 0);
             plugin.getConfig().set("commands." + cmd + ".permission", "");
         }
         plugin.saveConfig();
-        if (session.isNew) {
+        if (creating) {
             plugin.registerSingleCommand(cmd);
             player.sendMessage(Utils.colorize("<green>✔ Created command <yellow>/" + cmd + "<green>!"));
         } else {
-            plugin.unregisterSingleCommand(cmd);
-            plugin.registerSingleCommand(cmd);
             player.sendMessage(Utils.colorize("<green>✔ Updated command <yellow>/" + cmd + "<green>!"));
         }
     }
@@ -226,12 +283,12 @@ public class MessageEditorGUI implements Listener {
     }
 
     private ItemStack messageItem(int idx, String raw) {
-        String preview = raw.length() > 42 ? raw.substring(0, 39) + "§8..." : raw;
+        String preview = raw.length() > 42 ? raw.substring(0, 39) + "..." : raw;
         ItemStack is = new ItemStack(Material.PAPER, Math.min(idx + 1, 64));
         ItemMeta meta = is.getItemMeta();
-        meta.displayName(Utils.colorize("§f#" + (idx + 1) + " " + preview));
+        meta.displayName(Component.text("#" + (idx + 1) + " " + preview, NamedTextColor.WHITE));
         meta.lore(List.of(
-                Utils.colorize("§8" + raw),
+                Component.text(raw, NamedTextColor.DARK_GRAY),
                 Utils.colorize(""),
                 Utils.colorize("§7Left-click §fto edit"),
                 Utils.colorize("§7Right-click §cto delete"),
@@ -241,18 +298,39 @@ public class MessageEditorGUI implements Listener {
         return is;
     }
 
-    static class GUISession {
+    private static final class GUISession {
+        final UUID owner;
         final String commandName;
-        final boolean isNew;
+        final List<String> original;
         final List<String> messages;
         int page;
-        GUISession(String c, boolean n, List<String> m, int p) { commandName=c; isNew=n; messages=m; page=p; }
+
+        GUISession(UUID owner, String name, List<String> initial) {
+            this.owner = owner;
+            commandName = name;
+            original = initial == null ? null : List.copyOf(initial);
+            messages = initial == null ? new ArrayList<>() : new ArrayList<>(initial);
+        }
     }
 
-    record ChatSession(String commandName, boolean isNew, List<String> messages, int editingIndex) {}
+    private static final class ChatSession {
+        final GUISession session;
+        final int editingIndex;
+        final AtomicBoolean claimed = new AtomicBoolean();
+        BukkitTask timeout;
 
-    static class EditorHolder implements InventoryHolder {
+        ChatSession(GUISession session, int editingIndex) {
+            this.session = session;
+            this.editingIndex = editingIndex;
+        }
+    }
+
+    private static final class EditorHolder implements InventoryHolder {
+        final GUISession session;
+        boolean queued;
         private Inventory inventory;
+
+        EditorHolder(GUISession session) { this.session = session; }
         void setInventory(Inventory inv) { this.inventory = inv; }
         @Override public @org.jetbrains.annotations.NotNull Inventory getInventory() { return inventory; }
     }

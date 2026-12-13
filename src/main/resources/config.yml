@@ -10,6 +10,9 @@
 #
 # MiniMessage reference: https://docs.advntr.dev/minimessage/format.html
 
+# Shared per player across all ChatInfo commands and aliases. Set to 0 to disable.
+max-commands-per-second: 10
+
 reload-message: "<green><bold>✔</bold> Configuration reloaded successfully!"
 no-permission-message: "<red>✘ You don't have permission to use this command!"
 cooldown-message: "<red>✘ Please wait <yellow><bold>{time}s</bold></yellow> before using this command again!"

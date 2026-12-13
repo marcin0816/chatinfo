@@ -1,22 +1,17 @@
 package dc.marcin0816.chatInfoCommand;
 
-import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.UUID;
 
 public class DynamicCommand extends Command {
 
     private final Main plugin;
     private final String commandName;
-    private final Map<UUID, Long> cooldowns = new HashMap<>();
 
     public DynamicCommand(Main plugin, String commandName) {
         super(commandName);
@@ -35,6 +30,7 @@ public class DynamicCommand extends Command {
 
     @Override
     public boolean execute(@NotNull CommandSender sender, @NotNull String commandLabel, @NotNull String @NotNull [] args) {
+        if (!plugin.allowRequest(sender)) return true;
         String permission = plugin.getConfigManager().getCommandPermission(commandName);
         if (permission != null && !permission.isEmpty() && !sender.hasPermission(permission)) {
             sender.sendMessage(plugin.getConfigManager().getNoPermissionMessage());
@@ -42,19 +38,10 @@ public class DynamicCommand extends Command {
         }
 
         if (sender instanceof Player player) {
-            int cooldown = plugin.getConfigManager().getCommandCooldown(commandName);
-            if (cooldown > 0) {
-                long now = System.currentTimeMillis();
-                UUID uid = player.getUniqueId();
-                Long lastUse = cooldowns.get(uid);
-                if (lastUse != null) {
-                    long remaining = (lastUse + cooldown * 1000L - now) / 1000;
-                    if (remaining > 0) {
-                        sender.sendMessage(plugin.getConfigManager().getCooldownMessage((int) remaining));
-                        return true;
-                    }
-                }
-                cooldowns.put(uid, now);
+            int remaining = plugin.takeCooldown(player, commandName);
+            if (remaining > 0) {
+                sender.sendMessage(plugin.getConfigManager().getCooldownMessage(remaining));
+                return true;
             }
         }
 
@@ -62,15 +49,17 @@ public class DynamicCommand extends Command {
 
         if (papiEnabled && sender instanceof Player player) {
             for (String raw : plugin.getConfigManager().getRawCommandMessages(commandName)) {
-                sender.sendMessage(Utils.colorize(PAPIHook.setPlaceholders(player, raw)));
+                sender.sendMessage(Utils.withPlaceholders(raw, token -> PAPIHook.setPlaceholders(player, token)));
             }
         } else {
-            List<Component> messages = plugin.getConfigManager().getCommandMessages(commandName);
-            for (Component message : messages) {
-                sender.sendMessage(message);
-            }
+            plugin.getConfigManager().getCommandMessages(commandName).forEach(sender::sendMessage);
         }
 
         return true;
+    }
+
+    @Override
+    public @NotNull List<String> tabComplete(@NotNull CommandSender sender, @NotNull String alias, @NotNull String @NotNull [] args) {
+        return List.of(); // Informational commands take no arguments.
     }
 }

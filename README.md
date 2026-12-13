@@ -43,6 +43,7 @@ Any command defined in `config.yml` — e.g. `/info`, `/rules`, `/vip`
 ## Configuration
 
 ```yaml
+max-commands-per-second: 10
 reload-message: "<green>Configuration reloaded!"
 no-permission-message: "<red>You don't have permission!"
 cooldown-message: "<red>Please wait <yellow>{time}s</yellow> before using this again!"
@@ -71,6 +72,15 @@ commands:
       - "<dark_gray>━━━━━━━━━━━━━━━━━━━━━━"
 ```
 
+The per-player limit is shared by all ChatInfo commands and aliases, including `/chatinfo`.
+Extra requests in the same one-second window are ignored. Set `max-commands-per-second: 0`
+to disable this limit. A command's own `cooldown` is separate and also applies to its aliases.
+
+Use lowercase command names (1–64 letters, digits, `_` or `-`). `chatinfo` is reserved.
+If another plugin owns a configured name, check `/chatinfo list` for the `chatinfo:` label.
+Chat input in the editor expires after two minutes. If another admin changes the same
+messages, reopen the editor before saving.
+
 ## Message Formatting
 
 | Format | Example |
@@ -82,6 +92,9 @@ commands:
 | Gradient | `<gradient:#FF0000:#0000FF>Rainbow</gradient>` |
 | Clickable link | `<click:open_url:'https://example.com'>Click!</click>` |
 | PlaceholderAPI | `%player_name%  %server_online%` |
+
+Placeholders in visible text support legacy colors. Only the template defines MiniMessage
+tags and click actions; expansion results are never parsed as new MiniMessage markup.
 
 ## Permissions
 

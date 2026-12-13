@@ -2,17 +2,46 @@ package dc.marcin0816.chatInfoCommand;
 
 import net.kyori.adventure.text.Component;
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.regex.Pattern;
 
 public class ConfigManager {
 
+    private static final Pattern NAME = Pattern.compile("[\\p{L}\\p{N}_-]{1,64}");
+    private static final Pattern PERMISSION = Pattern.compile("[\\p{L}\\p{N}_.*:-]{1,128}");
     private final JavaPlugin plugin;
 
     public ConfigManager(JavaPlugin plugin) {
         this.plugin = plugin;
+    }
+
+    public static boolean validName(String name) {
+        return NAME.matcher(name).matches() && name.equals(name.toLowerCase(Locale.ROOT)) && !name.equals("chatinfo");
+    }
+
+    public static boolean validPermission(String permission) {
+        return permission.isEmpty() || PERMISSION.matcher(permission).matches();
+    }
+
+    static void validate(ConfigurationSection config) throws InvalidConfigurationException {
+        if (!config.contains("commands")) return;
+        ConfigurationSection commands = config.getConfigurationSection("commands");
+        if (commands == null) throw new InvalidConfigurationException("Expected a commands section");
+        for (String name : commands.getKeys(false)) {
+            ConfigurationSection section = commands.getConfigurationSection(name);
+            if (!validName(name) || section == null || !section.isList("messages")) {
+                throw new InvalidConfigurationException("Invalid command or missing messages: " + name);
+            }
+            if (section.contains("permission") && (!section.isString("permission")
+                    || !validPermission(section.getString("permission", "")))) {
+                throw new InvalidConfigurationException("Invalid permission for " + name);
+            }
+        }
     }
 
     public List<String> getRawCommandMessages(String command) {
@@ -36,7 +65,11 @@ public class ConfigManager {
     }
 
     public List<String> getCommandAliases(String command) {
-        return plugin.getConfig().getStringList("commands." + command + ".aliases");
+        return plugin.getConfig().getStringList("commands." + command + ".aliases").stream()
+                .map(alias -> alias.toLowerCase(Locale.ROOT))
+                .filter(ConfigManager::validName)
+                .distinct()
+                .toList();
     }
 
     public int getCommandCooldown(String command) {

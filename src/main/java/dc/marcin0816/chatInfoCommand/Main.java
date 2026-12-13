@@ -3,28 +3,40 @@ package dc.marcin0816.chatInfoCommand;
 import dc.marcin0816.chatInfoCommand.commands.ChatInfoCommand;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
-import org.bukkit.entity.Player;
 import org.bukkit.command.CommandMap;
 import org.bukkit.command.CommandSender;
-import org.bukkit.command.SimpleCommandMap;
-import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.InvalidConfigurationException;
+import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.jetbrains.annotations.NotNull;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 
 public class Main extends JavaPlugin {
 
+    private static final String PREFIX = "chatinfo";
+    private final Map<String, Command> registered = new HashMap<>();
+    private final CommandLimits limits = new CommandLimits(System::nanoTime);
+    private FileConfiguration config;
     private ConfigManager configManager;
     private MessageEditorGUI editorManager;
 
     @Override
     public void onEnable() {
         saveDefaultConfig();
+        reloadConfig();
         configManager = new ConfigManager(this);
         editorManager = new MessageEditorGUI(this);
 
-        CommandMap commandMap = Bukkit.getServer().getCommandMap();
-        commandMap.register("chatinfo", getName().toLowerCase(), new ChatInfoCommand(this));
-
+        register(new ChatInfoCommand(this));
         registerCommandsFromConfig();
+        getServer().getScheduler().runTaskTimer(this, limits::prune, 1200L, 1200L);
 
         getLogger().info("ChatInfo enabled.");
         if (Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI")) {
@@ -34,58 +46,129 @@ public class Main extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (editorManager != null) editorManager.closeAll();
+        for (String name : new ArrayList<>(registered.keySet())) unregister(name);
         getLogger().info("ChatInfo disabled.");
     }
 
-    public void registerCommandsFromConfig() {
-        ConfigurationSection section = getConfig().getConfigurationSection("commands");
-        if (section == null) return;
-        CommandMap commandMap = Bukkit.getServer().getCommandMap();
-        for (String cmdName : section.getKeys(false)) {
-            commandMap.register(cmdName, getName().toLowerCase(), new DynamicCommand(this, cmdName));
-        }
+    @Override
+    public @NotNull FileConfiguration getConfig() {
+        if (config == null) reloadConfig();
+        return config;
     }
 
-    public void registerSingleCommand(String commandName) {
-        Bukkit.getServer().getCommandMap().register(commandName, getName().toLowerCase(), new DynamicCommand(this, commandName));
+    @Override
+    public void reloadConfig() {
+        // Validate first. A failed reload must not replace permission rules or restore bundled examples.
+        YamlConfiguration next = new YamlConfiguration();
+        try {
+            next.load(new File(getDataFolder(), "config.yml"));
+            ConfigManager.validate(next);
+        } catch (IOException | InvalidConfigurationException e) {
+            throw new IllegalStateException("Cannot load ChatInfo config.yml: " + e.getMessage(), e);
+        }
+        config = next;
+    }
+
+    public boolean allowRequest(CommandSender sender) {
+        return !(sender instanceof Player player)
+                || limits.allow(player.getUniqueId(), getConfig().getInt("max-commands-per-second", 10));
+    }
+
+    int takeCooldown(Player player, String name) {
+        return limits.takeCooldown(player.getUniqueId(), name, configManager.getCommandCooldown(name));
+    }
+
+    public boolean canCreate(String name) {
+        return ConfigManager.validName(name) && !getConfig().contains("commands." + name) && available(name);
+    }
+
+    private boolean available(String name) {
+        CommandMap map = getServer().getCommandMap();
+        return map.getCommand(name) == null && map.getCommand(PREFIX + ":" + name) == null;
+    }
+
+    private void registerCommandsFromConfig() {
+        for (String name : configManager.getAllCommands()) register(new DynamicCommand(this, name));
+    }
+
+    private void register(Command command) {
+        String name = command.getName();
+        CommandMap map = getServer().getCommandMap();
+        // Never allow Bukkit to replace another plugin's alias or a built-in command.
+        String label = map.getCommand(name) == null ? name : PREFIX + ":" + name;
+        if (!available(label)) {
+            getLogger().warning("Cannot register /" + name + ": its ChatInfo namespace is occupied.");
+            return;
+        }
+        command.setLabel(label);
+        command.setAliases(command.getAliases().stream()
+                .filter(alias -> !getConfig().contains("commands." + alias) && available(alias))
+                .toList());
+        map.register(label, PREFIX, command);
+        if (!label.equals(name)) {
+            // register() always creates a fallback. Avoid exposing /chatinfo:chatinfo:name.
+            removeOwned(map.getKnownCommands(), PREFIX + ":" + label, command);
+            getLogger().info("/" + name + " is occupied; use /" + label + " for ChatInfo.");
+        }
+        registered.put(name, command);
+    }
+
+    public Command getRegisteredCommand(String name) {
+        return registered.get(name);
+    }
+
+    void registerSingleCommand(String commandName) {
+        register(new DynamicCommand(this, commandName));
         syncCommands();
     }
 
-    private void unregisterCommands() {
-        ConfigurationSection section = getConfig().getConfigurationSection("commands");
-        if (section == null) return;
-        for (String cmdName : section.getKeys(false)) {
-            unregisterSingleCommand(cmdName);
-        }
+    public void refreshPermission(String name) {
+        Command command = registered.get(name);
+        if (command == null) return;
+        String permission = configManager.getCommandPermission(name);
+        command.setPermission(permission == null || permission.isEmpty() ? null : permission);
+        syncCommands();
     }
 
     public void unregisterSingleCommand(String commandName) {
-        SimpleCommandMap simpleMap = (SimpleCommandMap) Bukkit.getServer().getCommandMap();
-        Command existing = simpleMap.getCommand(commandName);
-        if (existing != null) {
-            simpleMap.getKnownCommands().remove(commandName);
-            simpleMap.getKnownCommands().remove(getName().toLowerCase() + ":" + commandName);
-            // Also remove aliases
-            existing.getAliases().forEach(alias -> {
-                simpleMap.getKnownCommands().remove(alias);
-                simpleMap.getKnownCommands().remove(getName().toLowerCase() + ":" + alias);
-            });
+        unregister(commandName);
+        syncCommands();
+    }
+
+    private void unregister(String name) {
+        Command command = registered.remove(name);
+        if (command == null) return;
+        CommandMap map = getServer().getCommandMap();
+        Map<String, Command> known = map.getKnownCommands();
+        var labels = new ArrayList<>(command.getAliases());
+        labels.add(name);
+        for (String label : labels) {
+            removeOwned(known, label, command);
+            removeOwned(known, PREFIX + ":" + label, command);
         }
+        command.unregister(map);
     }
 
-    // Called by /chatinfo reload — reloads and notifies the sender
+    private static void removeOwned(Map<String, Command> known, String label, Command command) {
+        if (known.get(label) == command) known.remove(label);
+    }
+
     public void reloadChatInfo(CommandSender sender) {
-        reloadCommands();
-        sender.sendMessage(Utils.colorize(getConfig().getString(
-                "reload-message", "<green><bold>✔</bold> Configuration reloaded successfully!")));
-    }
-
-    // Internal reload used by the editor — no message sent
-    public void reloadCommands() {
-        reloadConfig();
-        unregisterCommands();
+        try {
+            reloadConfig();
+        } catch (IllegalStateException e) {
+            getLogger().warning(e.getMessage());
+            sender.sendMessage(Utils.colorize("<red>Invalid config.yml. Previous configuration kept."));
+            return;
+        }
+        for (String name : new ArrayList<>(registered.keySet())) {
+            if (!name.equals(PREFIX)) unregister(name);
+        }
         registerCommandsFromConfig();
         syncCommands();
+        sender.sendMessage(Utils.colorize(getConfig().getString(
+                "reload-message", "<green><bold>✔</bold> Configuration reloaded successfully!")));
     }
 
     private void syncCommands() {
