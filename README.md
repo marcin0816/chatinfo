@@ -1,129 +1,170 @@
-# ChatInfo
+<p align="center">
+  <a href="docs/images/chatinfo.png"><img src="docs/images/banner-en.webp" width="100%" alt="ChatInfo — Custom chat commands for Paper. Edit in-game and preview colors and placeholders before saving."></a>
+</p>
+<p align="center">
+  <strong><a href="https://github.com/marcin0816/chatinfo/releases/download/v1.4/ChatInfo-1.4.jar">Download ChatInfo 1.4</a></strong> &nbsp;|&nbsp;
+  <a href="#create-your-first-command">How to use</a> &nbsp;|&nbsp;
+  <a href="CHANGELOG.md">What's new</a> &nbsp;|&nbsp;
+  <a href="https://github.com/marcin0816/chatinfo/releases/tag/v1.3">Previous release (1.3)</a>
+</p>
+<p align="center">
+  <a href="https://github.com/marcin0816/chatinfo/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/marcin0816/chatinfo?label=release&amp;color=038aba"></a>
+  <a href="#compatibility"><img alt="Paper API 1.21.4" src="https://img.shields.io/badge/Paper_API-1.21.4-0b859f"></a>
+  <a href="#compatibility"><img alt="Java 21+" src="https://img.shields.io/badge/Java-21%2B-e76f34"></a>
+  <a href="#formatting-and-placeholders"><img alt="Optional PlaceholderAPI" src="https://img.shields.io/badge/PlaceholderAPI-optional-6254c2"></a>
+  <a href="#license"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-468b50"></a>
+</p>
+<p align="center">
+  <strong>English</strong> &nbsp;|&nbsp; <a href="README.pl.md">Polski</a> &nbsp;|&nbsp; <a href="README.pt-BR.md">Português (BR)</a>
+</p>
+<p align="center">
+  <a href="#screenshots">Screenshots</a> · <a href="#install-or-upgrade">Installation</a> · <a href="#languages">Languages</a> · <a href="#commands">Commands</a> · <a href="#configure-a-command">Configuration</a> · <a href="#build-from-source">Build</a> · <a href="https://github.com/marcin0816/chatinfo/issues/new">Report a bug</a>
+</p>
 
-A lightweight yet powerful plugin for **Minecraft 1.21.4 Paper** servers that allows administrators to create custom chat commands with configurable messages.
+## Screenshots
 
-## Features
+**ChatInfo** lets you create commands like `/rules`, `/discord` and `/vip` on a Minecraft Paper
+server. Here's the [example `/community` command](#configure-a-command) in the editor and in chat,
+captured in Minecraft 26.4.
 
-- Create unlimited custom chat commands with predefined messages
-- **Inventory GUI editor** — edit messages directly in-game via chest GUI + chat input
-- **MiniMessage support** — `<gold>`, `<gradient:...>`, `<click:open_url:'...'>` alongside legacy `&` codes
-- **PlaceholderAPI support** — use `%player_name%`, `%server_online%` etc. in messages
-- **Cooldown system** — per-command cooldown in seconds
-- **Aliases** — multiple names for the same command
-- **Description** — shown in `/chatinfo list`
-- Permission-based command access control
-- Hot reload — no server restart needed
-- Brigadier sync — new commands appear in tab-complete instantly
+![Spyglass preview with a player name, online count, Discord link and rules](docs/images/en/preview.webp)
 
-## Installation
+| Edit an individual line | Run the command in chat |
+|:---:|:---:|
+| ![Paper item showing edit, delete and move controls](docs/images/en/editor.webp) | ![The formatted output of /community](docs/images/en/chat.webp) |
 
-1. Download the latest JAR from [Releases](https://github.com/marcin0816/chatinfo/releases)
-2. Place the JAR in your server's `plugins/` folder
-3. *(Optional)* Install [PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/) for placeholder support
-4. Start or restart your server
-5. Edit `plugins/ChatInfo/config.yml` to customize commands
+## Install or upgrade
+
+1. Stop the server. If upgrading, back up `plugins/ChatInfo/config.yml`.
+2. Put `ChatInfo-1.4.jar` directly in `plugins/`, replacing the previous ChatInfo JAR.
+3. Start the server and run `/chatinfo list` as an operator.
+
+**Upgrading from 1.3?** Keep your configuration. The new settings default to English
+and 10 commands per player per second. To change either, add the following at the top
+level of `plugins/ChatInfo/config.yml` and run `/chatinfo reload`:
+
+```yaml
+language: en
+max-commands-per-second: 10
+```
+
+### Compatibility
+
+| Component | Requirement |
+|---|---|
+| Server | Paper 1.21.4 or newer. Built against the Paper 1.21.4 API. |
+| Java | Java 21 bytecode. Use the Java version required by your Paper build. |
+| PlaceholderAPI | Optional. Install it and the relevant expansions for additional placeholders. |
+
+ChatInfo 1.4 was tested on **Paper 26.4 build 67 (alpha)** with **Java 25** and **PlaceholderAPI 2.12.3**.
+
+## Create your first command
+
+1. Run `/chatinfo create welcome` in-game.
+2. Click the **feather**, then type `<gold>Welcome, <yellow>%player_name%</yellow>!` in chat.
+3. Hover over the **spyglass**. You'll see your name and the formatted greeting.
+4. Click the **emerald** to save, then try `/welcome`.
+
+The preview uses the same formatting as the live command. It never saves the draft,
+sends it to other players or starts a cooldown.
+
+| Editor control | Action |
+|---|---|
+| Feather | Add a line via chat |
+| Paper | Hover to preview one line. Left-click to edit, right-click to delete. |
+| Shift + click on paper | Left moves the line up, right moves it down. |
+| Spyglass | Click to refresh. For drafts longer than nine lines, left-click for the next preview page and right-click for the previous one. |
+| Arrows | Browse editor pages of 27 lines, independently of the preview. |
+| Emerald | Save changes and close |
+| Barrier or Esc | Discard the draft |
+
+Chat input expires after two minutes. If another admin edits the same messages first,
+ChatInfo asks you to reopen the editor so you don't overwrite their changes.
+
+## Languages
+
+Set `language` in `plugins/ChatInfo/config.yml` and run `/chatinfo reload`.
+The setting applies to the whole server, including help, menus, chat prompts and ChatInfo logs.
+
+| Language | Setting | Cancel chat input |
+|---|---|---|
+| English (default) | `language: en` | `cancel` |
+| Polski | `language: pl` | `anuluj` |
+| Português (Brasil) | `language: pt-BR` | `cancelar` |
+
+`cancel` works in every language. Missing or unsupported language codes fall back to English.
+The original descriptions and messages for `/info`, `/rules` and `/vip` follow the selected
+language. Once you customize a message list, ChatInfo keeps that entire list as written.
+Custom `reload-message`, `no-permission-message` and `cooldown-message` values take precedence
+over translations. Use `{time}` for the remaining seconds in a custom cooldown message.
+
+See the [default configuration](src/main/resources/config.yml) and the [Brazilian Portuguese example](src/main/resources/examples/config-pt-BR.yml) with `/servidor`, `/regras` and `/vip`.
 
 ## Commands
 
-### Admin (`chatinformator.admin` / OP)
+Operators have access by default. Grant `chatinformator.admin` to other administrators.
 
-| Command | Description |
+| Command | Action |
 |---|---|
 | `/chatinfo` | Show help |
-| `/chatinfo reload` | Reload config without restart |
-| `/chatinfo list` | List all commands with details |
-| `/chatinfo create <name>` | Create new command (opens GUI) |
-| `/chatinfo edit <name>` | Edit command messages (opens GUI) |
-| `/chatinfo delete <name>` | Delete a command |
-| `/chatinfo setperm <name> [perm]` | Set or clear permission |
+| `/chatinfo list` | Show registered names, aliases, descriptions, permissions and cooldowns |
+| `/chatinfo create <name>` | Open a new draft in-game |
+| `/chatinfo edit <name>` | Edit an existing command in-game |
+| `/chatinfo delete <name>` | Delete a command and its aliases |
+| `/chatinfo setperm <name> [permission]` | Require a permission, or omit it to make the command public |
+| `/chatinfo reload` | Reload the configuration and language without restarting Paper |
 
-### Players
-Any command defined in `config.yml` — e.g. `/info`, `/rules`, `/vip`
+Players can use the commands defined in the configuration. If another plugin already owns
+`/info`, use `/chatinfo:info`. Check `/chatinfo list` for the registered name.
 
-## Configuration
+<details>
+<summary>View the in-game help screen</summary>
+
+![ChatInfo admin commands and descriptions in chat](docs/images/en/help.webp)
+
+</details>
+
+## Configure a command
+
+Add `community` under the existing `commands:` section and run `/chatinfo reload`.
+Replace the example URL with your own invite.
 
 ```yaml
-max-commands-per-second: 10
-reload-message: "<green>Configuration reloaded!"
-no-permission-message: "<red>You don't have permission!"
-cooldown-message: "<red>Please wait <yellow>{time}s</yellow> before using this again!"
-
 commands:
-  info:
-    description: "Server information"
-    aliases: []
-    cooldown: 0
-    permission: ""
-    messages:
-      - "<dark_gray>━━━━━━ <gold><bold>INFO</bold></gold> ━━━━━━"
-      - "<yellow>Welcome to the server!"
-      - "<green>Discord: <aqua>dc.example.com"
-      - "<dark_gray>━━━━━━━━━━━━━━━━━━━━━━"
-
-  rules:
-    description: "Server rules"
-    aliases: [rule]
+  community:
+    description: "Community links"
+    aliases: [discord]
     cooldown: 5
     permission: ""
     messages:
-      - "<dark_gray>━━━━━━ <red><bold>RULES</bold></red> ━━━━━━"
-      - "<gray>1. No spamming"
-      - "<gray>2. Be respectful"
-      - "<dark_gray>━━━━━━━━━━━━━━━━━━━━━━"
+      - "<gradient:#43F3D0:#39AFFF><bold>━━━  ChatInfo  ━━━</bold></gradient>"
+      - "<white>Welcome, <yellow>%player_name%</yellow>!"
+      - "<gray>Players online: <green>%server_online%"
+      - "<aqua><click:open_url:'https://example.com/discord'><underlined>Join our Discord</underlined></click>"
+      - "<gray>Server rules: <gold>/rules"
 ```
 
-The per-player limit is shared by all ChatInfo commands and aliases, including `/chatinfo`.
-Extra requests in the same one-second window are ignored. Set `max-commands-per-second: 0`
-to disable this limit. A command's own `cooldown` is separate and also applies to its aliases.
+- **Names:** use 1–64 lowercase letters, digits, `_` or `-`. `chatinfo` is reserved.
+- **Permissions:** `""` makes the command public. Set a permission such as `chatinfo.vip` to restrict access.
+- **Cooldown:** seconds between uses per player. Aliases share the same cooldown. Set `0` to disable it.
+- **Request limit:** `max-commands-per-second` covers all ChatInfo commands and aliases, including `/chatinfo`. Extra requests are ignored. Set `0` to disable this limit.
 
-Use lowercase command names (1–64 letters, digits, `_` or `-`). `chatinfo` is reserved.
-If another plugin owns a configured name, check `/chatinfo list` for the `chatinfo:` label.
-Chat input in the editor expires after two minutes. If another admin changes the same
-messages, reopen the editor before saving.
+### Formatting and placeholders
 
-## Message Formatting
+Use [MiniMessage](https://docs.advntr.dev/minimessage/format.html) or legacy `&` codes on each line.
+For example, `<#FF5500>News</#FF5500>` sets a hex color and `&6&lNews` produces bold gold text.
 
-| Format | Example |
-|---|---|
-| Legacy colors | `&6Gold  &cRed  &aGreen` |
-| Legacy formatting | `&lBold  &oItalic  &nUnderline` |
-| MiniMessage | `<gold>Gold</gold>  <red>Red</red>` |
-| Hex color | `<color:#FF5500>Custom</color>` |
-| Gradient | `<gradient:#FF0000:#0000FF>Rainbow</gradient>` |
-| Clickable link | `<click:open_url:'https://example.com'>Click!</click>` |
-| PlaceholderAPI | `%player_name%  %server_online%` |
+`%player_name%` and `%server_online%` work out of the box for players.
+[PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/) takes precedence
+when an expansion resolves a token. Unknown tokens stay visible. Expansion results support
+legacy colors; only the configured template can create MiniMessage tags and click actions.
 
-Placeholders in visible text support legacy colors. Only the template defines MiniMessage
-tags and click actions; expansion results are never parsed as new MiniMessage markup.
+## Build from source
 
-## Permissions
-
-| Permission | Description | Default |
-|---|---|---|
-| `chatinformator.admin` | Access to all `/chatinfo` subcommands | OP |
-
-## Requirements
-
-- Java 21+
-- PlaceholderAPI *(optional)*
-
-## Compatibility
-
-| Minecraft Version | Status |
-|---|---|
-| 1.21.4 | ✅ Supported |
-| 1.21.5 (Spring to Life) | ✅ Supported |
-| 1.21.6 (Chase the Skies) | ✅ Supported |
-| 1.21.7 | ✅ Supported |
-| 1.21.8 | ✅ Supported |
-| 1.21.9 (The Copper Age) | ✅ Supported |
-| 1.21.10 | ✅ Supported |
-| 1.21.11 (Mounts of Mayhem) | ✅ Supported |
-| 26.1 (Tiny Takeover) | ✅ Supported |
-| 26.1.2 *(latest)* | ✅ Supported |
-
-> Requires **Paper** (not Spigot/Vanilla). Built on Paper 1.21.4 API — works on all newer versions.
+Use **JDK 25** and the included Gradle wrapper. Run `.\gradlew.bat build` on Windows
+or `sh ./gradlew build` on Linux and macOS. The build runs the tests and writes
+`build/libs/chatinfo-1.4.jar`.
 
 ## License
 
-Released under the [MIT License](LICENSE).
+Released under the [MIT License](https://opensource.org/license/mit/).
