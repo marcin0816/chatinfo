@@ -3,19 +3,36 @@ version: '${version}'
 main: dc.marcin0816.chatInfoCommand.Main
 api-version: '1.21.4'
 authors: [Marcin]
-description: Plugin for displaying configurable chat messages via custom commands
+description: Configurable chat commands and animated MOTD (ChatInfo 2.0, includes the former MotdX)
 dependencies:
   server:
     PlaceholderAPI:
       load: BEFORE
       required: false
       join-classpath: true
-commands:
-  chatinfo:
-    description: Admin command for managing informational commands
-    usage: /<command> [reload|list|create|edit|delete|setperm]
-    permission: chatinformator.admin
+# Commands are registered programmatically: Paper plugins ignore YAML command declarations.
 permissions:
   chatinformator.admin:
     description: Access to ChatInfo admin commands
+    default: op
+  motdx.use:
+    description: Access to /motdx command
+    default: op
+  motdx.reload:
+    description: Reload MOTD config
+    default: op
+  motdx.maintenance:
+    description: Toggle maintenance mode
+    default: op
+  motdx.preview:
+    description: Preview current MOTD in chat
+    default: op
+  motdx.set:
+    description: Change animation mode on the fly
+    default: op
+  motdx.info:
+    description: View MOTD module info
+    default: op
+  motdx.actionbar:
+    description: Receive ActionBar animation
     default: op

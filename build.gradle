@@ -4,7 +4,7 @@ plugins {
 }
 
 group = 'dc.marcin0816'
-version = '1.4'
+version = '2.0'
 
 repositories {
     mavenCentral()
@@ -18,7 +18,7 @@ repositories {
     }
     maven {
         name = "placeholderapi"
-        url = "https://repo.extendedclip.com/content/repositories/placeholderapi/"
+        url = "https://repo.helpch.at/releases/"
     }
 }
 
@@ -26,6 +26,7 @@ dependencies {
     compileOnly("io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT")
     compileOnly("me.clip:placeholderapi:2.12.3")
 
+    testImplementation("me.clip:placeholderapi:2.12.3")
     testImplementation("org.mockbukkit.mockbukkit:mockbukkit-v1.21:4.35.0")
     testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")

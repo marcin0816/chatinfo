@@ -20,16 +20,12 @@ public class DynamicCommand extends Command {
         setDescription(plugin.getConfigManager().getCommandDescription(commandName));
         setUsage("/" + commandName);
         setAliases(plugin.getConfigManager().getCommandAliases(commandName));
-
-        String permission = plugin.getConfigManager().getCommandPermission(commandName);
-        if (permission != null && !permission.isEmpty()) {
-            setPermission(permission);
-        }
+        // Permission is enforced in execute(), so the command stays visible in tab-complete.
     }
 
     @Override
     public boolean execute(@NotNull CommandSender sender, @NotNull String commandLabel, @NotNull String @NotNull [] args) {
-        if (!plugin.allowRequest(sender)) return true;
+        if (plugin.isRequestDenied(sender)) return true;
         String permission = plugin.getConfigManager().getCommandPermission(commandName);
         if (permission != null && !permission.isEmpty() && !sender.hasPermission(permission)) {
             sender.sendMessage(plugin.getConfigManager().getNoPermissionMessage());

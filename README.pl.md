@@ -2,10 +2,10 @@
   <a href="docs/images/chatinfo.png"><img src="docs/images/banner-pl.webp" width="100%" alt="ChatInfo — Własne komendy czatu na Paper. Edytuj w grze i sprawdź kolory oraz placeholdery przed zapisem."></a>
 </p>
 <p align="center">
-  <strong><a href="https://github.com/marcin0816/chatinfo/releases/download/v1.4/ChatInfo-1.4.jar">Pobierz ChatInfo 1.4</a></strong> &nbsp;|&nbsp;
+  <strong><a href="https://github.com/marcin0816/chatinfo/releases/download/v2.0/ChatInfo-2.0.jar">Pobierz ChatInfo 2.0</a></strong> &nbsp;|&nbsp;
   <a href="#pierwsza-komenda">Jak zacząć</a> &nbsp;|&nbsp;
   <a href="CHANGELOG.md">Co nowego</a> &nbsp;|&nbsp;
-  <a href="https://github.com/marcin0816/chatinfo/releases/tag/v1.3">Poprzednia wersja (1.3)</a>
+  <a href="https://github.com/marcin0816/chatinfo/releases/tag/v1.4">Poprzednia wersja (1.4)</a>
 </p>
 <p align="center">
   <a href="https://github.com/marcin0816/chatinfo/releases/latest"><img alt="Najnowsze wydanie" src="https://img.shields.io/github/v/release/marcin0816/chatinfo?label=wersja&amp;color=038aba"></a>
@@ -22,6 +22,9 @@
   <a href="#zrzuty-ekranu">Zrzuty ekranu</a> · <a href="#instalacja-i-aktualizacja">Instalacja</a> · <a href="#języki">Języki</a> · <a href="#komendy">Komendy</a> · <a href="#konfiguracja">Konfiguracja</a> · <a href="#kompilacja">Kompilacja</a> · <a href="https://github.com/marcin0816/chatinfo/issues/new">Zgłoś błąd</a>
 </p>
 
+
+> **ChatInfo 2.0** scala plugin MOTD (dawny MotdX) z komendami ChatInfo w jednym JAR-ze i jednym `config.yml`. Dodano edytor MOTD `/chatinfo motd` oraz `/chatinfo version`. Osobny MotdX nie jest już wspierany — przed aktualizacją zatrzymaj serwer i usuń stary `motdx-*.jar` z `plugins/`. Szczegóły po angielsku w [README.md](README.md#motd-module).
+
 ## Zrzuty ekranu
 
 **ChatInfo** pozwala tworzyć komendy takie jak `/zasady`, `/discord` i `/vip` na serwerze Minecraft Paper.
@@ -36,7 +39,7 @@ Tak wygląda [przykładowa komenda `/community`](#konfiguracja) w edytorze i na 
 ## Instalacja i aktualizacja
 
 1. Zatrzymaj serwer. Jeśli aktualizujesz plugin, zrób kopię `plugins/ChatInfo/config.yml`.
-2. Wgraj `ChatInfo-1.4.jar` bezpośrednio do `plugins/`, zastępując poprzedni plik JAR ChatInfo.
+2. Wgraj `ChatInfo-2.0.jar` bezpośrednio do `plugins/`, zastępując poprzedni plik JAR ChatInfo.
 3. Uruchom serwer i jako operator wpisz `/chatinfo list`.
 
 **Aktualizujesz z 1.3?** Zachowaj swój `config.yml`. Domyślnie plugin używa angielskiego
@@ -57,7 +60,7 @@ max-commands-per-second: 10
 | Java na serwerze | Dla Paper 1.21.4–1.21.11 użyj Javy 21. **Paper od wersji 26.1 wymaga Javy 25 lub nowszej.** Zobacz [wymagania PaperMC](https://docs.papermc.io/paper/getting-started/#requirements). |
 | PlaceholderAPI | Opcjonalne. Zainstaluj je z odpowiednimi rozszerzeniami, jeśli potrzebujesz dodatkowych placeholderów. |
 
-ChatInfo 1.4 przetestowano na **Paper 26.4, kompilacja 67 (alpha)** z **Javą 25** i **PlaceholderAPI 2.12.3**.
+ChatInfo 2.0 przetestowano na **Paper 26.4.1, kompilacja 90** z **Javą 25** i **PlaceholderAPI 2.12.3**.
 
 ## Pierwsza komenda
 
@@ -165,7 +168,7 @@ zawierać kody kolorów, ale tagi MiniMessage i akcje kliknięcia można ustawi�
 
 Użyj **JDK 25** i dołączonego Gradle Wrappera. W systemie Windows uruchom `.\gradlew.bat build`,
 a w systemie Linux lub macOS `sh ./gradlew build`. Gradle uruchomi testy i utworzy
-`build/libs/chatinfo-1.4.jar`.
+`build/libs/chatinfo-2.0.jar`.
 
 ## Licencja
 

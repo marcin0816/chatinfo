@@ -5,7 +5,7 @@ import io.papermc.paper.event.player.AsyncChatEvent;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
-import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -26,6 +26,7 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 
+@SuppressWarnings("DuplicatedCode") // Inventory layout shared intentionally with the MOTD editor.
 public class MessageEditorGUI implements Listener {
 
     private static final int MSGS_PER_PAGE = 27; // 3 rows × 9
@@ -194,7 +195,7 @@ public class MessageEditorGUI implements Listener {
         event.setCancelled(true);
         if (!chat.claimed.compareAndSet(false, true)) return;
 
-        String text = PlainTextComponentSerializer.plainText().serialize(event.message());
+        String text = Utils.inputText(event.message());
 
         Bukkit.getScheduler().runTask(plugin, () -> {
             if (!chatPending.remove(id, chat)) return;
@@ -225,6 +226,7 @@ public class MessageEditorGUI implements Listener {
         if (chat != null) chat.timeout.cancel();
     }
 
+    @SuppressWarnings("ConstantValue") // MockBukkit returns null here during plugin shutdown despite @NotNull in API.
     private EditorHolder currentEditor(Player player) {
         Inventory top = player.getOpenInventory().getTopInventory();
         return top != null && top.getHolder() instanceof EditorHolder holder ? holder : null;

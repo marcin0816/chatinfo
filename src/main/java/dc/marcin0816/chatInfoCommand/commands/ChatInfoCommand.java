@@ -14,20 +14,20 @@ import java.util.Locale;
 public class ChatInfoCommand extends Command {
 
     public static final String PERMISSION = "chatinformator.admin";
-    private static final List<String> ACTIONS = List.of("reload", "list", "create", "edit", "delete", "setperm");
+    private static final List<String> ACTIONS = List.of("reload", "list", "motd", "create", "edit", "delete", "setperm", "version");
     private final Main plugin;
 
     public ChatInfoCommand(Main plugin) {
         super("chatinfo");
         this.plugin = plugin;
         setDescription(plugin.lang().text("command.description"));
-        setUsage("/" + getName() + " [reload|list|create|edit|delete|setperm]");
-        setPermission(PERMISSION);
+        setUsage("/" + getName() + " [reload|list|motd|create|edit|delete|setperm|version]");
+        // Permission is enforced in execute(), so the command stays visible in tab-complete.
     }
 
     @Override
     public boolean execute(@NotNull CommandSender sender, @NotNull String commandLabel, @NotNull String @NotNull [] args) {
-        if (!plugin.allowRequest(sender)) return true;
+        if (plugin.isRequestDenied(sender)) return true;
         if (!sender.hasPermission(PERMISSION)) {
             sender.sendMessage(plugin.getConfigManager().getNoPermissionMessage());
             return true;
@@ -45,8 +45,21 @@ public class ChatInfoCommand extends Command {
         }
         String action = args[0].toLowerCase(Locale.ROOT);
         switch (action) {
+            case "version" -> sendVersion(sender);
             case "reload" -> plugin.reloadChatInfo(sender);
             case "list" -> listCommands(sender);
+            case "motd" -> {
+                if (sender instanceof Player player) {
+                    var editor = plugin.getMotdEditor();
+                    if (editor == null) {
+                        sender.sendMessage(plugin.lang().message("command.reload-failed"));
+                    } else {
+                        editor.openEditor(player);
+                    }
+                } else {
+                    sender.sendMessage(plugin.lang().message("command.player-only"));
+                }
+            }
             case "create", "edit", "delete", "setperm" -> {
                 boolean withPermission = action.equals("setperm") && args.length == 3 && ConfigManager.validPermission(args[2]);
                 if (args.length != 2 && !withPermission) {
@@ -74,7 +87,7 @@ public class ChatInfoCommand extends Command {
 
     private String syntax(String action) {
         return "/chatinfo " + action + switch (action) {
-            case "reload", "list" -> "";
+            case "reload", "list", "motd", "version" -> "";
             case "setperm" -> " " + plugin.lang().text("help.name") + " " + plugin.lang().text("help.permission");
             default -> " " + plugin.lang().text("help.name");
         };
@@ -87,6 +100,15 @@ public class ChatInfoCommand extends Command {
                     + plugin.lang().text("help." + action)));
         }
         sender.sendMessage(Utils.colorize("<dark_gray>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"));
+    }
+
+    private void sendVersion(CommandSender sender) {
+        sender.sendMessage(Utils.colorize("<gold><bold>ChatInfo</bold></gold> <gray>v" + plugin.getPluginMeta().getVersion()));
+        var motd = plugin.getMotdManager();
+        if (motd != null) {
+            sender.sendMessage(Utils.colorize("<dark_gray>• <gray>MOTD frames: <yellow>" + motd.getFrameCount()
+                    + " <dark_gray>• <gray>Mode: <yellow>" + motd.getMode()));
+        }
     }
 
     private void listCommands(CommandSender sender) {
@@ -126,7 +148,7 @@ public class ChatInfoCommand extends Command {
     private void setCommandPermission(CommandSender sender, String commandName, String permission) {
         plugin.getConfig().set("commands." + commandName + ".permission", permission);
         plugin.saveConfig();
-        plugin.refreshPermission(commandName);
+        plugin.refreshPermission();
         if (permission.isEmpty()) {
             sender.sendMessage(plugin.lang().message("command.permission-cleared", commandName));
         } else {

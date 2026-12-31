@@ -17,10 +17,12 @@ help:
   permission: "[permission]"
   reload: "Reload the configuration and language"
   list: "List all commands"
+  motd: "Edit MOTD frames in GUI"
   create: "Create a command"
   edit: "Edit command messages"
   delete: "Delete a command"
   setperm: "Set or clear a permission"
+  version: "Show plugin version"
 
 list:
   title: "Commands"
@@ -53,6 +55,16 @@ gui:
   delete: "Delete"
   up: "Move up"
   down: "Move down"
+  frames: "Frames"
+  frame: "Frame"
+  line1: "Line 1"
+  line2: "Line 2"
+  motd-left: "Left click: edit line 1"
+  motd-right: "Right click: edit line 2"
+  motd-move: "Shift-click: move frame"
+  motd-delete: "Q: delete frame"
+  preview-empty-frame: "Add a frame to preview it here."
+  cycle: "<aqua>Click <gray>to switch preview frame"
 
 editor:
   opened: "<green>Opened editor for <yellow>/%s</yellow>."
@@ -67,6 +79,8 @@ editor:
 input:
   edit: "<yellow>Editing message #%d:"
   new: "<green>Type the new message:"
+  line1: "<green>Type line 1:"
+  line2: "<green>Type line 2:"
   format: "<gray>Use <white>&</white> color codes or <white>MiniMessage</white> tags."
   keyword: "cancel"
   abort: "<gray>Type <red>%s</red> to cancel."

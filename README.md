@@ -2,10 +2,10 @@
   <a href="docs/images/chatinfo.png"><img src="docs/images/banner-en.webp" width="100%" alt="ChatInfo — Custom chat commands for Paper. Edit in-game and preview colors and placeholders before saving."></a>
 </p>
 <p align="center">
-  <strong><a href="https://github.com/marcin0816/chatinfo/releases/download/v1.4/ChatInfo-1.4.jar">Download ChatInfo 1.4</a></strong> &nbsp;|&nbsp;
+  <strong><a href="https://github.com/marcin0816/chatinfo/releases/download/v2.0/ChatInfo-2.0.jar">Download ChatInfo 2.0</a></strong> &nbsp;|&nbsp;
   <a href="#create-your-first-command">How to use</a> &nbsp;|&nbsp;
   <a href="CHANGELOG.md">What's new</a> &nbsp;|&nbsp;
-  <a href="https://github.com/marcin0816/chatinfo/releases/tag/v1.3">Previous release (1.3)</a>
+  <a href="https://github.com/marcin0816/chatinfo/releases/tag/v1.4">Previous release (1.4)</a>
 </p>
 <p align="center">
   <a href="https://github.com/marcin0816/chatinfo/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/marcin0816/chatinfo?label=release&amp;color=038aba"></a>
@@ -19,7 +19,7 @@
   <strong>English</strong> &nbsp;|&nbsp; <a href="README.pl.md">Polski</a> &nbsp;|&nbsp; <a href="README.pt-BR.md">Português (BR)</a>
 </p>
 <p align="center">
-  <a href="#screenshots">Screenshots</a> · <a href="#install-or-upgrade">Installation</a> · <a href="#languages">Languages</a> · <a href="#commands">Commands</a> · <a href="#configure-a-command">Configuration</a> · <a href="#build-from-source">Build</a> · <a href="https://github.com/marcin0816/chatinfo/issues/new">Report a bug</a>
+  <a href="#screenshots">Screenshots</a> · <a href="#install-or-upgrade">Installation</a> · <a href="#languages">Languages</a> · <a href="#commands">Commands</a> · <a href="#motd-module">MOTD</a> · <a href="#configure-a-command">Configuration</a> · <a href="#build-from-source">Build</a> · <a href="https://github.com/marcin0816/chatinfo/issues/new">Report a bug</a>
 </p>
 
 ## Screenshots
@@ -37,8 +37,9 @@ captured in Minecraft 26.4.
 ## Install or upgrade
 
 1. Stop the server. If upgrading, back up `plugins/ChatInfo/config.yml`.
-2. Put `ChatInfo-1.4.jar` directly in `plugins/`, replacing the previous ChatInfo JAR.
-3. Start the server and run `/chatinfo list` as an operator.
+2. Remove the standalone MotdX JAR (`motdx-*.jar`) from `plugins/` if you are migrating from MotdX.
+3. Put `ChatInfo-2.0.jar` directly in `plugins/`, replacing any previous ChatInfo JAR.
+4. Start the server and run `/chatinfo list` and `/chatinfo version` as an operator.
 
 **Upgrading from 1.3?** Keep your configuration. The new settings default to English
 and 10 commands per player per second. To change either, add the following at the top
@@ -58,7 +59,51 @@ max-commands-per-second: 10
 | Server runtime | Use Java 21 for Paper 1.21.4–1.21.11. **Paper 26.1+ requires Java 25 or newer.** See the [PaperMC requirements](https://docs.papermc.io/paper/getting-started/#requirements). |
 | PlaceholderAPI | Optional. Install it and the relevant expansions for additional placeholders. |
 
-ChatInfo 1.4 was tested on **Paper 26.4 build 67 (alpha)** with **Java 25** and **PlaceholderAPI 2.12.3**.
+ChatInfo 2.0 was tested on **Paper 26.4.1 build 90** with **Java 25** and **PlaceholderAPI 2.12.3**.
+
+## MOTD module
+
+ChatInfo 2.0 includes the former **MotdX** plugin, so animated MOTD, icons, ActionBar messages,
+schedules, conditions, maintenance mode and premium detection run from the same JAR and the same
+`plugins/ChatInfo/config.yml` file. MotdX as a separate plugin is no longer maintained.
+
+### Editing MOTD in-game
+
+Run `/chatinfo motd` in-game (requires `chatinformator.admin`):
+
+| Editor control | Action |
+|---|---|
+| Frame card: **left-click** | Edit line 1 in chat (`&4` and `<red>` both work) |
+| Frame card: **right-click** | Edit line 2 in chat |
+| Frame card: **Shift + left/right-click** | Move the frame up or down |
+| Frame card: **Q** | Delete the frame |
+| Feather | Add a new frame (type line 1, then line 2 in chat) |
+| Spyglass | Preview a frame; click to switch previewed frame |
+| Arrows | Browse pages of 27 frames |
+| Emerald | Save MOTD frames into `config.yml` and apply them |
+| Barrier or Esc | Discard changes |
+
+The compatibility commands `/motdx preview`, `/motdx info`, `/motdx maintenance`, `/motdx set <sequential|random|shuffle>`
+and `/motdx reload` still work. `/motdx reload` and `/chatinfo reload` reload the shared configuration.
+
+### MOTD configuration and placeholders
+
+MOTD settings are in the same `plugins/ChatInfo/config.yml` as your `commands:`, under `motds:`, `animation:`
+(`sequential`, `random`, `shuffle`), `icons:`, `actionbar:`, `schedules:`, `conditions:` and `premium-check:`.
+Lines support both MiniMessage and legacy `&` colors, `{online}` and `{max}`.
+
+With PlaceholderAPI installed you can insert the current MOTD anywhere, including ChatInfo command messages:
+
+- `%chatinfo_line1%`, `%chatinfo_line2%` — current MOTD lines
+- `%chatinfo_mode%`, `%chatinfo_maintenance%`, `%chatinfo_frames%`, `%chatinfo_icons%`
+- `%motdx_line1%`, `%motdx_line2%`, … — the same values under the legacy identifier
+
+### Migrating from standalone MotdX
+
+Stop Paper, back up `plugins/ChatInfo/config.yml` and `plugins/MotdX/config.yml`, delete `motdx-*.jar` from `plugins/`
+and install `ChatInfo-2.0.jar`. If your ChatInfo `config.yml` does not yet contain `motds`, ChatInfo 2.0 copies the
+legacy MotdX settings into it on startup and copies icons and `premium-used.txt` from `plugins/MotdX/` into
+`plugins/ChatInfo/`. You can then remove the leftover `plugins/MotdX/` folder after checking the migration.
 
 ## Create your first command
 
@@ -110,6 +155,8 @@ Operators have access by default. Grant `chatinformator.admin` to other administ
 |---|---|
 | `/chatinfo` | Show help |
 | `/chatinfo list` | Show registered names, aliases, descriptions, permissions and cooldowns |
+| `/chatinfo motd` | Open the in-game MOTD frame editor |
+| `/chatinfo version` | Show ChatInfo version, MOTD frame count and animation mode |
 | `/chatinfo create <name>` | Open a new draft in-game |
 | `/chatinfo edit <name>` | Edit an existing command in-game |
 | `/chatinfo delete <name>` | Delete a command and its aliases |
@@ -154,7 +201,7 @@ commands:
 ### Formatting and placeholders
 
 Use [MiniMessage](https://docs.advntr.dev/minimessage/format.html) or legacy `&` codes on each line.
-For example, `<#FF5500>News</#FF5500>` sets a hex color and `&6&lNews` produces bold gold text.
+For example, `<#FF5500>News</#FF5500>` sets a hex color and `&6&lNews` produces bold gold text. You can combine legacy `&` and MiniMessage on one line, and typing `&4` in the GUI chat input preserves its color when saved.
 
 `%player_name%` and `%server_online%` work out of the box for players.
 [PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/) takes precedence
@@ -165,7 +212,7 @@ legacy colors; only the configured template can create MiniMessage tags and clic
 
 Use **JDK 25** and the included Gradle wrapper. Run `.\gradlew.bat build` on Windows
 or `sh ./gradlew build` on Linux and macOS. The build runs the tests and writes
-`build/libs/chatinfo-1.4.jar`.
+`build/libs/chatinfo-2.0.jar`.
 
 ## License
 

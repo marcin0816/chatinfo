@@ -159,8 +159,6 @@ class ChatInfoTest {
         assertTrue(next(admin).contains("Przeładuj konfigurację"));
         manage(player, "list");
         assertTrue(next(player).contains("Nie masz uprawnień"));
-        assertTrue(PlainTextComponentSerializer.plainText().serialize(command("chatinfo").permissionMessage())
-                .contains("Nie masz uprawnień"));
         use(player, "zasady");
         assertTrue(next(player).contains("REGULAMIN"));
         for (int i = 0; i < 5; i++) next(player);

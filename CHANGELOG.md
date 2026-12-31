@@ -1,5 +1,39 @@
 # Changelog
 
+## [2.0](https://github.com/marcin0816/chatinfo/releases/tag/v2.0) — 2026-12-31
+
+### ChatInfo and MotdX in one plugin
+
+- Merge the **MotdX** functionality into **ChatInfo**: animated server-list MOTD, icon cycling, ActionBar animations, time-based schedules, full/whitelist/low-player/maintenance conditions and AuthMe premium detection now live in ChatInfo.
+- Use one JAR (`ChatInfo-2.0.jar`) and one configuration file (`plugins/ChatInfo/config.yml`): ChatInfo `commands:` and the MOTD sections (`motds`, `animation`, `icons`, `actionbar`, `schedules`, `conditions`, `premium-check`) are kept together.
+- Add an in-game MOTD frame editor with `/chatinfo motd`: browse and preview frames, add frames (line 1 and line 2 in chat), edit line 1 with left-click, edit line 2 with right-click, move with Shift-click, delete with `Q`, and save with the emerald. The GUI strings are translated in English and Polish.
+- Keep the legacy `/motdx` subcommands (`reload`, `maintenance`, `preview`, `info`, `set`) working alongside `/chatinfo`. `/motdx` remains available after `/chatinfo reload`.
+- Add `/chatinfo version` showing the plugin version, MOTD frame count and animation mode.
+- Register two PlaceholderAPI expansions: `chatinfo` (for example `%chatinfo_line1%`, `%chatinfo_line2%`, `%chatinfo_mode%`, `%chatinfo_maintenance%`, `%chatinfo_frames%`) and the legacy `motdx` alias with the same tokens.
+
+### Fixes and Paper compatibility
+
+- Register `/chatinfo` and `/motdx` programmatically. Paper plugins ignore YAML `commands` declarations in `paper-plugin.yml` and reject `JavaPlugin#getCommand` during startup; the previous MOTD startup check could throw `UnsupportedOperationException` and abort MOTD initialization.
+- Preserve legacy `&` colors typed in the GUI chat input on Paper. `AsyncChatEvent` delivers an already styled Adventure `Component` where `&4` is a dark-red style, so `PlainTextComponentSerializer` dropped it before saving. Input is now serialized back to legacy codes and renders with the color intact.
+- Support legacy `&` codes and MiniMessage tags on the same line and use the shared color renderer for the server-list MOTD, MOTD preview and ActionBar.
+- Remove deprecated Bukkit `permissionMessage` and `setPermission` calls. Permissions and cooldowns are enforced inside the command handlers.
+- Fix update checker comparisons so an older GitHub release (such as `1.4`) is never announced as a newer version than `2.0`.
+- Move PlaceholderAPI builds to the official `https://repo.helpch.at/releases/` repository.
+
+### Migration and compatibility
+
+Stop Paper and back up your configurations **before upgrading**. Remove the standalone `MotdX` JAR (`motdx-*.jar`) from `plugins/` — ChatInfo 2.0 replaces both plugins.
+
+1. Put `ChatInfo-2.0.jar` in `plugins/` (replacing the previous `ChatInfo` JAR) and start the server.
+2. Existing ChatInfo `commands` keep working from `plugins/ChatInfo/config.yml`.
+3. If your ChatInfo config does not yet contain `motds`, legacy settings from `plugins/MotdX/config.yml` are copied into it automatically (`update-checker` is pointed at the ChatInfo repository). Icons and `premium-used.txt` from `plugins/MotdX` are also copied into `plugins/ChatInfo` when not already present.
+
+**Supported versions: Paper 1.21.4–26.4 (inclusive).** ChatInfo targets Java 21 bytecode and the Paper 1.21.4 API. Use Java 21 for Paper 1.21.4–1.21.11. **Paper 26.1+ requires Java 25 or newer.**
+
+Tested on **Paper 26.4.1 build 90** with **Java 25** and **PlaceholderAPI 2.12.3** (startup, command execution, reloads and PlaceholderAPI expansion registration verified on a live Paper server, plus unit tests for both GUI editors and legacy color input). PlaceholderAPI is optional.
+
+[Full comparison with 1.4](https://github.com/marcin0816/chatinfo/compare/v1.4...v2.0)
+
 ## [1.4](https://github.com/marcin0816/chatinfo/releases/tag/v1.4) — 2026-12-13
 
 ### In-game previews

@@ -20,10 +20,12 @@ help:
   permission: "[uprawnienie]"
   reload: "Przeładuj konfigurację i język"
   list: "Wyświetl listę komend"
+  motd: "Edytuj klatki MOTD w GUI"
   create: "Utwórz komendę"
   edit: "Edytuj wiadomości komendy"
   delete: "Usuń komendę"
   setperm: "Ustaw lub usuń wymagane uprawnienie"
+  version: "Pokaż wersję pluginu"
 
 list:
   title: "Komendy"
@@ -56,6 +58,16 @@ gui:
   delete: "Usuń"
   up: "Przenieś wyżej"
   down: "Przenieś niżej"
+  frames: "Klatki"
+  frame: "Klatka"
+  line1: "Wiersz 1"
+  line2: "Wiersz 2"
+  motd-left: "LPM: edytuj wiersz 1"
+  motd-right: "PPM: edytuj wiersz 2"
+  motd-move: "Shift+LPM/PPM: przenieś klatkę"
+  motd-delete: "Q: usuń klatkę"
+  preview-empty-frame: "Dodaj klatkę, aby zobaczyć podgląd."
+  cycle: "<aqua>Kliknij<gray>, aby przełączyć podgląd klatki"
 
 editor:
   opened: "<green>Otwarto edytor komendy <yellow>/%s</yellow>."
@@ -70,6 +82,8 @@ editor:
 input:
   edit: "<yellow>Edytujesz wiadomość nr %d:"
   new: "<green>Wpisz nową wiadomość:"
+  line1: "<green>Wpisz wiersz 1:"
+  line2: "<green>Wpisz wiersz 2:"
   format: "<gray>Użyj kodów kolorów <white>&</white> lub tagów <white>MiniMessage</white>."
   keyword: "anuluj"
   abort: "<gray>Wpisz <red>%s</red>, aby anulować."
