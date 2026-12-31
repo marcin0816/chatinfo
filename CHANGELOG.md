@@ -1,6 +1,6 @@
 # Changelog
 
-## [fix / v2.0-fix-language](https://github.com/marcin0816/chatinfo/releases/tag/v2.0-fix-language) — 2026-12-31
+## [2.0-fix / v2.0-fix-language](https://github.com/marcin0816/chatinfo/releases/tag/v2.0-fix-language) — 2026-12-31
 
 ### Full localization of MOTD features (English, Polish, Brazilian Portuguese)
 

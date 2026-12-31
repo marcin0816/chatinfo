@@ -2,7 +2,7 @@
   <a href="docs/images/chatinfo.png"><img src="docs/images/banner-en.webp" width="100%" alt="ChatInfo — Custom chat commands for Paper. Edit in-game and preview colors and placeholders before saving."></a>
 </p>
 <p align="center">
-  <strong><a href="https://github.com/marcin0816/chatinfo/releases/download/v2.0-fix-language/ChatInfo-fix.jar">Download ChatInfo 2.0 (fix)</a></strong> &nbsp;|&nbsp;
+  <strong><a href="https://github.com/marcin0816/chatinfo/releases/download/v2.0-fix-language/ChatInfo-2.0-fix.jar">Download ChatInfo 2.0-fix</a></strong> &nbsp;|&nbsp;
   <a href="#create-your-first-command">How to use</a> &nbsp;|&nbsp;
   <a href="CHANGELOG.md">What's new</a> &nbsp;|&nbsp;
   <a href="https://github.com/marcin0816/chatinfo/releases/tag/v1.4">Previous release (1.4)</a>
@@ -38,7 +38,7 @@ captured in Minecraft 26.4.
 
 1. Stop the server. If upgrading, back up `plugins/ChatInfo/config.yml`.
 2. Remove the standalone MotdX JAR (`motdx-*.jar`) from `plugins/` if you are migrating from MotdX.
-3. Put `ChatInfo-fix.jar` directly in `plugins/`, replacing any previous ChatInfo JAR.
+3. Put `ChatInfo-2.0-fix.jar` directly in `plugins/`, replacing any previous ChatInfo JAR.
 4. Start the server and run `/chatinfo list` and `/chatinfo version` as an operator.
 
 **Upgrading from 1.3?** Keep your configuration. The new settings default to English
@@ -101,7 +101,7 @@ With PlaceholderAPI installed you can insert the current MOTD anywhere, includin
 ### Migrating from standalone MotdX
 
 Stop Paper, back up `plugins/ChatInfo/config.yml` and `plugins/MotdX/config.yml`, delete `motdx-*.jar` from `plugins/`
-and install `ChatInfo-fix.jar`. If your ChatInfo `config.yml` does not yet contain `motds`, ChatInfo 2.0 copies the
+and install `ChatInfo-2.0-fix.jar`. If your ChatInfo `config.yml` does not yet contain `motds`, ChatInfo 2.0 copies the
 legacy MotdX settings into it on startup and copies icons and `premium-used.txt` from `plugins/MotdX/` into
 `plugins/ChatInfo/`. You can then remove the leftover `plugins/MotdX/` folder after checking the migration.
 
@@ -212,7 +212,7 @@ legacy colors; only the configured template can create MiniMessage tags and clic
 
 Use **JDK 25** and the included Gradle wrapper. Run `.\gradlew.bat build` on Windows
 or `sh ./gradlew build` on Linux and macOS. The build runs the tests and writes
-`build/libs/chatinfo-fix.jar`.
+`build/libs/chatinfo-2.0-fix.jar`.
 
 ## License
 
