@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.0.1 / v2.0-fix-language](https://github.com/marcin0816/chatinfo/releases/tag/v2.0-fix-language) — 2026-12-31
+
+### Full localization of MOTD features (English, Polish, Brazilian Portuguese)
+
+- Add the missing Brazilian Portuguese (`pt-BR`) translations for the MOTD editor (`/chatinfo motd`), `/chatinfo` help entries (`motd`, `version`), chat prompts and MOTD GUI labels. In 2.0 these strings fell back to English through the language default settings.
+- Localize `/chatinfo version` labels and the compatibility `/motdx` command feedback, help, permission messages and info/preview labels in all three languages (`en`, `pl`, `pt-BR`).
+- Verify full non-example language-key parity across `en.yml`, `pl.yml` and `pt-BR.yml` (107 shared keys) and test all three languages for the MOTD GUI card labels, `/chatinfo version`, `/motdx info` and localized cancel keywords (`cancel`, `anuluj`, `cancelar`).
+
+**Supported versions: Paper 1.21.4–26.4 (inclusive).** Java 21 bytecode; Paper 26.1+ requires Java 25+. Tested on Paper 26.4.1 build 90 with Java 25 and PlaceholderAPI 2.12.3.
+
+[Full comparison with 2.0](https://github.com/marcin0816/chatinfo/compare/v2.0...v2.0-fix-language)
+
 ## [2.0](https://github.com/marcin0816/chatinfo/releases/tag/v2.0) — 2026-12-31
 
 ### ChatInfo and MotdX in one plugin

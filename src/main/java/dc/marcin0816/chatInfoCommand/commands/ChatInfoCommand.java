@@ -106,8 +106,8 @@ public class ChatInfoCommand extends Command {
         sender.sendMessage(Utils.colorize("<gold><bold>ChatInfo</bold></gold> <gray>v" + plugin.getPluginMeta().getVersion()));
         var motd = plugin.getMotdManager();
         if (motd != null) {
-            sender.sendMessage(Utils.colorize("<dark_gray>• <gray>MOTD frames: <yellow>" + motd.getFrameCount()
-                    + " <dark_gray>• <gray>Mode: <yellow>" + motd.getMode()));
+            sender.sendMessage(Utils.colorize("<dark_gray>• <gray>" + plugin.lang().text("version.frames") + ": <yellow>" + motd.getFrameCount()
+                    + " <dark_gray>• <gray>" + plugin.lang().text("version.mode") + ": <yellow>" + motd.getMode()));
         }
     }
 

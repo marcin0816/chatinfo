@@ -1,99 +1,118 @@
-# The original messages and example commands in config.yml are also the English defaults.
 command:
-  description: "Manage ChatInfo commands"
-  default-description: "Informational command"
-  usage: "<red>Usage: <yellow>%s"
-  invalid-name: "<red>Invalid or reserved command name."
-  exists: "<red>✘ Command <yellow>/%s</yellow> already exists!"
-  missing: "<red>✘ Command <yellow>/%s</yellow> does not exist!"
-  player-only: "<red>✘ Only players can open the editor."
-  deleted: "<green>✔ Deleted command <yellow>/%s</yellow>."
-  permission-cleared: "<green>✔ Anyone can now use <yellow>/%s</yellow>."
-  permission-set: "<green>✔ Set permission for <yellow>/%s</yellow> to <aqua>%s</aqua>."
-  reload-failed: "<red>Invalid config.yml. Previous configuration kept."
-
+  description: Manage ChatInfo commands
+  default-description: Informational command
+  usage: '<red>Usage: <yellow>%s'
+  invalid-name: <red>Invalid or reserved command name.
+  exists: <red>✘ Command <yellow>/%s</yellow> already exists!
+  missing: <red>✘ Command <yellow>/%s</yellow> does not exist!
+  player-only: <red>✘ Only players can open the editor.
+  deleted: <green>✔ Deleted command <yellow>/%s</yellow>.
+  permission-cleared: <green>✔ Anyone can now use <yellow>/%s</yellow>.
+  permission-set: <green>✔ Set permission for <yellow>/%s</yellow> to <aqua>%s</aqua>.
+  reload-failed: <red>Invalid config.yml. Previous configuration kept.
 help:
-  name: "<name>"
-  permission: "[permission]"
-  reload: "Reload the configuration and language"
-  list: "List all commands"
-  motd: "Edit MOTD frames in GUI"
-  create: "Create a command"
-  edit: "Edit command messages"
-  delete: "Delete a command"
-  setperm: "Set or clear a permission"
-  version: "Show plugin version"
-
+  name: <name>
+  permission: '[permission]'
+  reload: Reload the configuration and language
+  list: List all commands
+  motd: Edit MOTD frames in GUI
+  create: Create a command
+  edit: Edit command messages
+  delete: Delete a command
+  setperm: Set or clear a permission
+  version: Show plugin version
 list:
-  title: "Commands"
-  empty: "<gray>No commands defined yet."
-  unavailable: "unavailable"
-  public: "public"
-  cooldown: "%ds cooldown"
-
+  title: Commands
+  empty: <gray>No commands defined yet.
+  unavailable: unavailable
+  public: public
+  cooldown: '%ds cooldown'
 gui:
-  lines: "Lines: %d"
-  previous: "Previous page"
-  next: "Next page"
-  page: "Page"
-  add: "Add message"
-  add-hint: "Type a new line in chat"
-  messages: "Messages"
-  save: "Save & Close"
-  save-hint: "Apply all changes"
-  cancel: "Cancel"
-  cancel-hint: "Discard changes"
-  preview: "Preview"
-  preview-empty: "Add a message to preview it here."
-  refresh: "<aqua>Click <gray>to refresh"
-  message: "Message"
-  left: "Left click"
-  right: "Right click"
-  shift-left: "Left"
-  shift-right: "Right"
-  edit: "Edit"
-  delete: "Delete"
-  up: "Move up"
-  down: "Move down"
-  frames: "Frames"
-  frame: "Frame"
-  line1: "Line 1"
-  line2: "Line 2"
-  motd-left: "Left click: edit line 1"
-  motd-right: "Right click: edit line 2"
-  motd-move: "Shift-click: move frame"
-  motd-delete: "Q: delete frame"
-  preview-empty-frame: "Add a frame to preview it here."
-  cycle: "<aqua>Click <gray>to switch preview frame"
-
+  lines: 'Lines: %d'
+  previous: Previous page
+  next: Next page
+  page: Page
+  add: Add message
+  add-hint: Type a new line in chat
+  messages: Messages
+  save: Save & Close
+  save-hint: Apply all changes
+  cancel: Cancel
+  cancel-hint: Discard changes
+  preview: Preview
+  preview-empty: Add a message to preview it here.
+  refresh: <aqua>Click <gray>to refresh
+  message: Message
+  left: Left click
+  right: Right click
+  shift-left: Left
+  shift-right: Right
+  edit: Edit
+  delete: Delete
+  up: Move up
+  down: Move down
+  frames: Frames
+  frame: Frame
+  line1: Line 1
+  line2: Line 2
+  motd-left: 'Left click: edit line 1'
+  motd-right: 'Right click: edit line 2'
+  motd-move: 'Shift-click: move frame'
+  motd-delete: 'Q: delete frame'
+  preview-empty-frame: Add a frame to preview it here.
+  cycle: <aqua>Click <gray>to switch preview frame
 editor:
-  opened: "<green>Opened editor for <yellow>/%s</yellow>."
-  cancelled: "<red>Editing cancelled."
-  timeout: "<gray>Editor timed out. Changes discarded."
-  empty: "<red>✘ A command needs at least one message. Changes discarded."
-  stale: "<red>Command changed or is no longer available. Reopen the editor."
-  unchanged: "<gray>No changes to save."
-  created: "<green>✔ Created command <yellow>/%s</yellow>!"
-  updated: "<green>✔ Updated command <yellow>/%s</yellow>!"
-
+  opened: <green>Opened editor for <yellow>/%s</yellow>.
+  cancelled: <red>Editing cancelled.
+  timeout: <gray>Editor timed out. Changes discarded.
+  empty: <red>✘ A command needs at least one message. Changes discarded.
+  stale: <red>Command changed or is no longer available. Reopen the editor.
+  unchanged: <gray>No changes to save.
+  created: <green>✔ Created command <yellow>/%s</yellow>!
+  updated: <green>✔ Updated command <yellow>/%s</yellow>!
 input:
-  edit: "<yellow>Editing message #%d:"
-  new: "<green>Type the new message:"
-  line1: "<green>Type line 1:"
-  line2: "<green>Type line 2:"
-  format: "<gray>Use <white>&</white> color codes or <white>MiniMessage</white> tags."
-  keyword: "cancel"
-  abort: "<gray>Type <red>%s</red> to cancel."
-  cancelled: "<gray>Input cancelled."
-  changed: "<green>✔ Message added to the draft."
-
+  edit: '<yellow>Editing message #%d:'
+  new: '<green>Type the new message:'
+  line1: '<green>Type line 1:'
+  line2: '<green>Type line 2:'
+  format: <gray>Use <white>&</white> color codes or <white>MiniMessage</white> tags.
+  keyword: cancel
+  abort: <gray>Type <red>%s</red> to cancel.
+  cancelled: <gray>Input cancelled.
+  changed: <green>✔ Message added to the draft.
 log:
-  enabled: "ChatInfo enabled."
-  disabled: "ChatInfo disabled."
-  papi: "PlaceholderAPI found — placeholder support active."
-  load-error: "Cannot load ChatInfo config.yml: %s"
-  commands-section: "Expected a commands section"
-  invalid-command: "Invalid command or missing messages: %s"
-  invalid-permission: "Invalid permission for /%s"
-  conflict: "Cannot register /%s: its ChatInfo namespace is occupied."
-  fallback: "/%s is occupied; use /%s for ChatInfo."
+  enabled: ChatInfo enabled.
+  disabled: ChatInfo disabled.
+  papi: PlaceholderAPI found — placeholder support active.
+  load-error: 'Cannot load ChatInfo config.yml: %s'
+  commands-section: Expected a commands section
+  invalid-command: 'Invalid command or missing messages: %s'
+  invalid-permission: Invalid permission for /%s
+  conflict: 'Cannot register /%s: its ChatInfo namespace is occupied.'
+  fallback: /%s is occupied; use /%s for ChatInfo.
+version:
+  frames: MOTD frames
+  mode: Mode
+motd:
+  cmd:
+    reload: <green>MOTD reloaded! Loaded <yellow>%d <green>MOTD frames, <yellow>%d <green>icon(s).
+    maintenance-on: '<yellow>Maintenance mode: <red>ENABLED'
+    maintenance-off: '<yellow>Maintenance mode: <green>DISABLED'
+    preview-empty: <red>No MOTD frames loaded.
+    preview-label: Preview
+    set-usage: '<red>Usage: /motdx set [sequential|random|shuffle]'
+    set-unknown: '<red>Unknown mode. Use: <yellow>sequential<red>, <yellow>random<red>, <yellow>shuffle'
+    set-done: '<green>Animation mode set to: <yellow>%s'
+  label:
+    info: Info
+    frames: Frames
+    mode: Mode
+    maintenance: Maintenance
+    icons: Icons
+  help:
+    title: Commands
+    reload: Reload config
+    maintenance: Toggle maintenance mode
+    preview: Preview current MOTD
+    set: Set animation mode
+    info: Show plugin info

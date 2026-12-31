@@ -2,7 +2,7 @@
   <a href="docs/images/chatinfo.png"><img src="docs/images/banner-pt-BR.webp" width="100%" alt="ChatInfo — Comandos de chat para Paper. Edite no jogo e confira as cores e os placeholders antes de salvar."></a>
 </p>
 <p align="center">
-  <strong><a href="https://github.com/marcin0816/chatinfo/releases/download/v2.0/ChatInfo-2.0.jar">Baixar o ChatInfo 2.0</a></strong> &nbsp;|&nbsp;
+  <strong><a href="https://github.com/marcin0816/chatinfo/releases/download/v2.0-fix-language/ChatInfo-2.0.1.jar">Baixar o ChatInfo 2.0</a></strong> &nbsp;|&nbsp;
   <a href="#primeiro-comando">Como usar</a> &nbsp;|&nbsp;
   <a href="CHANGELOG.md">Novidades</a> &nbsp;|&nbsp;
   <a href="https://github.com/marcin0816/chatinfo/releases/tag/v1.4">Versão anterior (1.4)</a>
@@ -39,7 +39,7 @@ Veja como o [comando de exemplo `/community`](#configuração) aparece no editor
 ## Instalação e atualização
 
 1. Pare o servidor. Se estiver atualizando o plugin, faça uma cópia de `plugins/ChatInfo/config.yml`.
-2. Coloque `ChatInfo-2.0.jar` diretamente em `plugins/`, substituindo o JAR anterior do ChatInfo.
+2. Coloque `ChatInfo-2.0.1.jar` diretamente em `plugins/`, substituindo o JAR anterior do ChatInfo.
 3. Inicie o servidor e execute `/chatinfo list` como operador.
 
 **Está atualizando a versão 1.3?** Mantenha seu `config.yml`. Por padrão, o plugin usa
@@ -170,7 +170,7 @@ Os resultados aceitam códigos de cor, mas apenas o texto configurado pode defin
 
 Use o **JDK 25** e o Gradle Wrapper incluído no projeto. Execute `.\gradlew.bat build`
 no Windows ou `sh ./gradlew build` no Linux e no macOS. O Gradle executará os testes
-e criará `build/libs/chatinfo-2.0.jar`.
+e criará `build/libs/chatinfo-2.0.1.jar`.
 
 ## Licença
 
